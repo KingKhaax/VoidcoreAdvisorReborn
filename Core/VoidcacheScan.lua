@@ -101,18 +101,25 @@ end
 
 -- Reads tooltip data from C_TooltipInfo and returns the set of its cleaned lines.
 -- Returns a { [cleaned line] = true } set, or nil when the data is missing or thin.
-local function ParseVoidcacheTooltip(tooltipData, numLines)
-    if numLines < MIN_LINES then
+local function ParseVoidcacheTooltip(tooltipData, numLines, nameCache)
+    if not (tooltipData and tooltipData.lines) then
         return nil
     end
-    local items = {}
+    local items, known = {}, false
     for _, lineData in ipairs(tooltipData.lines) do
         if lineData.leftText then
-            local clean = CleanLine(lineData.leftText)
-            if clean ~= "" then
+            local ok, clean = pcall(CleanLine, lineData.leftText)
+            if ok and clean ~= "" then
                 items[clean] = true
+                if nameCache and nameCache[clean] then
+                    known = true
+                end
             end
         end
+    end
+    -- A short tooltip is still good when it names an item the addon knows for this pool.
+    if numLines < MIN_LINES and not known then
+        return nil
     end
     return items
 end
@@ -122,19 +129,24 @@ Scan.ParseTooltip = ParseVoidcacheTooltip -- exposed for the tests
 -- The Voidcache tooltip for the first context that gives a readable one. The newer contexts come first;
 -- if the game gives nothing (or something the parser cannot read) for them, the older one is tried, so a
 -- wrong guess for a difficulty never leaves the scan blind. contexts = { {ctx, keyLevel}, ... }.
-local function FetchCacheTooltip(itemID, contexts)
+local function FetchCacheTooltip(itemID, contexts, nameCache)
     local tooltipData
     for _, c in ipairs(contexts) do
-        local data = C_TooltipInfo.GetItemByID(itemID, nil, c[1], c[2])
-        if data and data.lines and #data.lines > 0 then
-            tooltipData = tooltipData or data
-            if ParseVoidcacheTooltip(data, #data.lines) then
+        local ok, data = pcall(C_TooltipInfo.GetItemByID, itemID, nil, c[1], c[2])
+        if ok and data and data.lines and #data.lines > 0 then
+            if not tooltipData or #data.lines > #tooltipData.lines then
+                tooltipData = data
+            end
+            if ParseVoidcacheTooltip(data, #data.lines, nameCache) then
                 return data
             end
         end
     end
     return tooltipData
 end
+
+-- Line counts of the tooltips the scan gave up on, shown in the report so a failure can be diagnosed.
+local _diag = {}
 
 local function PoolStatus(parsed, nameCache)
     if parsed == nil then
@@ -161,6 +173,13 @@ local function ReportScan(doneKey, marked, stats, hintKey)
     Log(string.format(L[doneKey], marked, stats.pools - stats.unreadable - stats.mismatch, stats.pools))
     if stats.unreadable > 0 then
         Log(string.format(L["SCAN_UNREADABLE"], stats.unreadable))
+        if #_diag > 0 then
+            local shown = {}
+            for i = 1, math.min(#_diag, 8) do
+                shown[i] = tostring(_diag[i])
+            end
+            Log(string.format(L["SCAN_DEBUG_LINES"], table.concat(shown, ", ")))
+        end
     end
     if stats.mismatch > 0 then
         Log(string.format(L["SCAN_MISMATCH"], stats.mismatch))
@@ -449,10 +468,12 @@ ScanStep = function()
     -- Read the Voidcache tooltip via C_TooltipInfo (pure data call, no frame needed).
     local ctx = VCA.VoidcacheContext
     local keyLevel = VCA.VoidcacheKeystoneLevel()
+    local poolNames = _state.nameCaches[specEntry.specID] and _state.nameCaches[specEntry.specID][dungeonEntry.instanceID]
     local tooltipData = FetchCacheTooltip(dungeonEntry.voidcacheID,
-        {{ctx.mythicPlus, keyLevel}, {ctx.mythicPlusFallback, 10}})
+        {{ctx.mythicPlus, keyLevel}, {ctx.mythicPlus, ctx.keystoneMin}, {ctx.mythicPlusFallback, 10},
+         {ctx.mythicPlusFallback}, {}}, poolNames)
     local numLines = (tooltipData and tooltipData.lines) and #tooltipData.lines or 0
-    local parsed = ParseVoidcacheTooltip(tooltipData, numLines)
+    local parsed = ParseVoidcacheTooltip(tooltipData, numLines, poolNames)
 
     if not parsed then
         -- Phase 1: tooltip not yet ready (< MIN_LINES) — retry in place.
@@ -462,6 +483,7 @@ ScanStep = function()
             return
         end
         parsed = nil
+        _diag[#_diag + 1] = numLines
     else
         -- Phase 2: tooltip has MIN_LINES+ lines — keep reading until two
         -- consecutive reads return the same line count (tooltip is stable).
@@ -512,6 +534,7 @@ end
 -- ── Public: start ─────────────────────────────────────────────────────────────
 
 function Scan.Start()
+    for i = #_diag, 1, -1 do _diag[i] = nil end
     local canScan, reason = Scan.CanScan()
     if not canScan then
         return false, reason
@@ -775,10 +798,11 @@ RaidScanStep = function()
     end
 
     local ctx = VCA.VoidcacheContext
+    local poolNames = _raidState.nameCaches[specEntry.specID] and _raidState.nameCaches[specEntry.specID][encounterEntry.encounterID]
     local tooltipData = FetchCacheTooltip(encounterEntry.voidcacheID,
-        {{ctx.raid[_raidState.difficultyID] or ctx.raidFallback}, {ctx.raidFallback}})
+        {{ctx.raid[_raidState.difficultyID] or ctx.raidFallback}, {ctx.raidFallback}, {}}, poolNames)
     local numLines = (tooltipData and tooltipData.lines) and #tooltipData.lines or 0
-    local parsed = ParseVoidcacheTooltip(tooltipData, numLines)
+    local parsed = ParseVoidcacheTooltip(tooltipData, numLines, poolNames)
 
     if not parsed then
         -- Phase 1: tooltip not yet ready (< MIN_LINES) — retry in place.
@@ -788,6 +812,7 @@ RaidScanStep = function()
             return
         end
         parsed = nil
+        _diag[#_diag + 1] = numLines
     else
         -- Phase 2: tooltip has MIN_LINES+ lines — keep reading until two
         -- consecutive reads return the same line count (tooltip is stable).
@@ -840,7 +865,12 @@ function Scan.IsRaidRunning()
 end
 
 function Scan.StartRaid(difficultyID)
+    for i = #_diag, 1, -1 do _diag[i] = nil end
     difficultyID = difficultyID or VCA.Difficulty.RAID_MYTHIC
+    -- The tooltip context of Raid Finder is not known, so a scan there could mark wrong items.
+    if not VCA.VoidcacheContext.raid[difficultyID] then
+        return false, "DIFFICULTY"
+    end
     local canScan, reason = Scan.CanScan()
     if not canScan then
         return false, reason

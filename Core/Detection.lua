@@ -411,22 +411,27 @@ end
 local raidLevels = {}
 local RAID_DIFFICULTIES = {14, 15, 16}
 
+-- Item level of the gear of a raid difficulty (nil when the season data has no sample of it).
+function Detection.GetRaidLevel(diffID)
+    if not raidLevels[diffID] and VCA.SeasonData and VCA.SeasonData.raids then
+        for _, raidData in pairs(VCA.SeasonData.raids) do
+            local level = raidData.bonusByDiff and GetLinkItemLevel(raidData.bonusByDiff[diffID])
+            if level then
+                raidLevels[diffID] = level
+                break
+            end
+        end
+    end
+    return raidLevels[diffID]
+end
+
 local function RaidDifficultyFromItemLevel(ilvl)
     if not ilvl or not (VCA.SeasonData and VCA.SeasonData.raids) then
         return nil
     end
     local best, bestGap, tie
     for _, diffID in ipairs(RAID_DIFFICULTIES) do
-        if not raidLevels[diffID] then
-            for _, raidData in pairs(VCA.SeasonData.raids) do
-                local level = raidData.bonusByDiff and GetLinkItemLevel(raidData.bonusByDiff[diffID])
-                if level then
-                    raidLevels[diffID] = level
-                    break
-                end
-            end
-        end
-        local level = raidLevels[diffID]
+        local level = Detection.GetRaidLevel(diffID)
         if level then
             local gap = math.abs(level - ilvl)
             if not bestGap or gap < bestGap then
@@ -1046,6 +1051,10 @@ function handlers.BONUS_ROLL_RESULT(typeIdentifier, itemLink, quantity, specID)
     local itemID = idStr and tonumber(idStr)
     if not itemID then
         return
+    end
+
+    if VCA.WantedSound then
+        pcall(VCA.WantedSound.OnReward, itemID)
     end
 
     -- specID is provided by the event payload. Fall back to the effective loot

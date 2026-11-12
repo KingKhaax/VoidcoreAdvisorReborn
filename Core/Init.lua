@@ -191,10 +191,15 @@ initFrame:SetScript("OnEvent", function(self, event, ...)
         VCA.LootPool.BuildSeasonFilter()
 
         -- Clear per-character data when the season has changed.
-        local newFingerprint = VCA.LootPool.GetSeasonFingerprint()
+        local function DungeonsOnly(fp)
+            return fp and (fp:gsub(",?r%d+", ""))
+        end
+        local newFingerprint = DungeonsOnly(VCA.LootPool.GetSeasonFingerprint())
         if newFingerprint then
             local db = _G[VCA.CHAR_DB_NAME]
-            if db.seasonFingerprint ~= newFingerprint then
+            if db.seasonFingerprint == nil or DungeonsOnly(db.seasonFingerprint) == newFingerprint then
+                db.seasonFingerprint = newFingerprint
+            elseif db.seasonFingerprint ~= newFingerprint then
                 db.obtained = {}
                 db.selectedItems = {}
                 db.seasonFingerprint = newFingerprint
@@ -368,7 +373,8 @@ SlashCmdList["VOIDCOREADVISOR"] = function(msg)
         end
         if ok == false then
             local text = (reason == "COMBAT" and L["SCAN_UNAVAILABLE_COMBAT"]) or
-                             (reason == "INSTANCE" and L["SCAN_UNAVAILABLE_INSTANCE"]) or tostring(reason)
+                             (reason == "INSTANCE" and L["SCAN_UNAVAILABLE_INSTANCE"]) or
+                             (reason == "DIFFICULTY" and L["SCAN_UNAVAILABLE_LFR"]) or tostring(reason)
             print(VCA.Theme.title .. "VoidcoreAdvisor Reborn:|r " .. text)
         end
 

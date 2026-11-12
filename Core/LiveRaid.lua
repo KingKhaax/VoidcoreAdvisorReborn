@@ -12,7 +12,7 @@ VCA.LiveRaid = LiveRaid
 -- Encounter IDs whose raid must be scanned when SeasonData lacks them.
 -- 3513 = Kith'ix (The Unbinding of Kith'ix).
 local WANTED_ENCOUNTERS = {3513}
-local DIFFICULTIES = {14, 15, 16}
+local DIFFICULTIES = {14, 15, 16, 17}
 local MAX_CLASS_ID = 13
 local MAX_ATTEMPTS = 6
 
@@ -244,8 +244,8 @@ local function ScanInstance(instanceID)
                             return nil
                         end
                         data.byClass[diff][classID] = classIDs
-                        for s = 1, GetNumSpecializationsForClassID(classID) do
-                            local specID = GetSpecializationInfoForClassID(classID, s)
+                        for s = 1, (C_SpecializationInfo and C_SpecializationInfo.GetNumSpecializationsForClassID or GetNumSpecializationsForClassID)(classID) do
+                            local specID = (C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfoForClassID or GetSpecializationInfoForClassID)(classID, s)
                             local specIDs, _, specComplete = ReadLoot(classID, specID)
                             if not specComplete then
                                 return nil

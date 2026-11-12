@@ -38,8 +38,34 @@ Panel.UpdateScrollbar = UpdateScrollbar
 
 -- ── Populate item column ───────────────────────────────────────────────────────
 
+-- The loot list is grouped by slot: one gold header (Token, Shoulders, Ring...) above each group.
+local GROUP_KEY = {[0] = "tokens", "head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist", "legs",
+                   "feet", "finger", "weapon", "trinket"}
+local GROUP_H = 22
+local groupHeaders = {}
+local function GetGroupHeader(i)
+    local h = groupHeaders[i]
+    if not h then
+        h = CreateFrame("Frame", nil, _s.itemScrollChild)
+        h:SetHeight(GROUP_H)
+        h.text = h:CreateFontString(nil, "OVERLAY", "VCAFontNormal")
+        h.text:SetPoint("BOTTOMLEFT", h, "BOTTOMLEFT", 2, 3)
+        h.text:SetTextColor(0.84, 0.71, 0.42)
+        h.line = h:CreateTexture(nil, "ARTWORK")
+        h.line:SetHeight(1)
+        h.line:SetPoint("BOTTOMLEFT", h, "BOTTOMLEFT", 0, 1)
+        h.line:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", 0, 1)
+        h.line:SetColorTexture(0.84, 0.71, 0.42, 0.3)
+        groupHeaders[i] = h
+    end
+    return h
+end
+
 local function PopulateItemColumn(sourceType, sourceID, difficultyID, isHighTier)
     _s.HideAllItemRows()
+    for _, h in ipairs(groupHeaders) do
+        h:Hide()
+    end
 
     local classID = VCA.SpecInfo.GetPlayerClassID()
     local trustedItemSet = {}
@@ -185,6 +211,7 @@ local function PopulateItemColumn(sourceType, sourceID, difficultyID, isHighTier
 
     local colW = _s.LeftColWidth()
     local rowTop = 0
+    local lastGroup, headerCount = nil, 0
     for _, item in ipairs(displayItems) do
         -- An item is considered obtained when it has been won on any of the specs, whichever spec is
         -- selected: if you own it, it reads as owned. Probability rows track per-spec state
@@ -208,6 +235,21 @@ local function PopulateItemColumn(sourceType, sourceID, difficultyID, isHighTier
             obtained = pending
             obtainedMigrated = false
         end
+        -- Group header when the slot changes.
+        local order = _s.GetSlotSortOrder(item.itemID)
+        local groupKey = GROUP_KEY[order]
+        if groupKey and order ~= lastGroup then
+            lastGroup = order
+            headerCount = headerCount + 1
+            local h = GetGroupHeader(headerCount)
+            h:SetWidth(colW - PADDING)
+            h:ClearAllPoints()
+            h:SetPoint("TOPLEFT", _s.itemScrollChild, "TOPLEFT", 0, -rowTop)
+            h.text:SetText(L["SLOT_" .. groupKey] or groupKey)
+            h:Show()
+            rowTop = rowTop + GROUP_H + 2
+        end
+
         local row = _s.GetOrCreateItemRow(_s.itemRows, _s.itemScrollChild)
         row.frame:SetWidth(colW - PADDING)
         row.frame:ClearAllPoints()
@@ -245,7 +287,8 @@ local function PopulateItemColumn(sourceType, sourceID, difficultyID, isHighTier
                 quality = 4 -- Hero/Myth track → Epic
             end
         end
-        local slotText = item.slot ~= "" and (" |cff888888[" .. item.slot .. "]|r") or ""
+        -- The group header already says the slot; weapons keep theirs (one hand, two hands...).
+        local slotText = (item.slot ~= "" and order == 12) and (" |cff888888[" .. item.slot .. "]|r") or ""
         row.nameLabel:SetText(_s.QualityColor(quality) .. itemName .. "|r" .. slotText)
 
         -- Quality border on the icon
@@ -419,12 +462,7 @@ local function PopulateItemColumn(sourceType, sourceID, difficultyID, isHighTier
 
     if #displayItems == 0 then
         -- Show a context-appropriate notice
-        local noticeText
-        if sourceType == VCA.ContentType.RAID and difficultyID == VCA.Difficulty.RAID_LFR then
-            noticeText = L["LFR_NOT_ELIGIBLE"]
-        else
-            noticeText = L["NO_ITEMS_FOR_SPEC"]
-        end
+        local noticeText = L["NO_ITEMS_FOR_SPEC"]
         local noRow = _s.GetOrCreateItemRow(_s.itemRows, _s.itemScrollChild)
         noRow.frame:SetWidth(colW - PADDING)
         noRow.frame:ClearAllPoints()

@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-01",
+    "version": "2.12.0",
+    "notes": [
+      "Nuevo: el Buscador de bandas (LFR) funciona como Normal, Heroica y Mítica: listas de botín, probabilidades, objetos restantes por especialización, objetos deseados, ventana de tirada y seguimiento. El escaneo del Alijo sigue sin estar disponible en LFR.",
+      "Nuevo: aviso en el chat cuando hay una versión más nueva, con tu versión y la que debes descargar, en el idioma de tu juego.",
+      "Mejorado: las filas de jefes del resumen de la raid son tarjetas; el botón de la Guía de aventuras es una etiqueta «VCA» que se ilumina o se tacha; la lista de botín va agrupada por casilla; la ventana de tirada extra queda fija salvo en «Mover ventana»; el mensaje de detección muestra el objeto con su nivel entre paréntesis.",
+      "Corregido: el botón de escanear especializaciones del resumen de la raid ya no pisa el subtítulo."
+    ]
+  },
+  {
     "date": "2026-11-04",
     "version": "2.11.10",
     "notes": [

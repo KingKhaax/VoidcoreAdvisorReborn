@@ -93,3 +93,10 @@ test("Scan tooltip parser: item names are found whatever the marker or the line 
     assert(parsed["Sword of Tests"] and parsed["Helm of Tests"] and parsed["Ring of Tests"] and parsed["Cloak of Tests"])
     assert(Scan.ParseTooltip(lines("one", "two"), 2) == nil, "a thin tooltip is not read")
 end)
+
+test("Scan: a short tooltip is read when it names a known item, and a thin one with none is not", function()
+    local short = {lines = {{leftText = "Nebulous Voidcache"}, {leftText = "- Crown of Embers"}}}
+    assert(Scan.ParseTooltip(short, 2, {["Crown of Embers"] = 1}), "short but known")
+    assert(Scan.ParseTooltip(short, 2, {["Other"] = 2}) == nil, "short and unknown")
+    assert(Scan.ParseTooltip(nil, 0) == nil)
+end)

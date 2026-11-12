@@ -3,7 +3,7 @@
 local addonName, VCA = ...
 
 VCA.ADDON_NAME = addonName
-VCA.VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata("VoidcoreAdvisorReborn", "Version")) or "2.11.10"
+VCA.VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata("VoidcoreAdvisorReborn", "Version")) or "2.12.0"
 VCA.SCHEMA_VERSION = 2
 VCA.CHAR_DB_NAME = "VoidcoreAdvisorCharDB"
 VCA.GLOBAL_DB_NAME = "VoidcoreAdvisorDB"
@@ -26,7 +26,7 @@ VCA.VoidcoreCost = {
 
 -- ── Encounter Journal difficulty IDs ─────────────────────────────────────────
 VCA.Difficulty = {
-    RAID_LFR = 17, -- not eligible for Voidcores
+    RAID_LFR = 17,
     RAID_NORMAL = 14,
     RAID_HEROIC = 15,
     RAID_MYTHIC = 16,
@@ -35,11 +35,13 @@ VCA.Difficulty = {
     DUNGEON_MYTHIC = 23 -- covers both Mythic and Mythic+ in the EJ
 }
 
--- Raid difficulties that are eligible for Nebulous Voidcores.
+-- Raid difficulties that are eligible for Nebulous Voidcores (Raid Finder too: its loot lists are read
+-- from the Encounter Journal by LiveRaid, as the shipped season data only has Normal, Heroic and Mythic).
 VCA.EligibleRaidDifficulties = {
     [VCA.Difficulty.RAID_NORMAL] = true,
     [VCA.Difficulty.RAID_HEROIC] = true,
-    [VCA.Difficulty.RAID_MYTHIC] = true
+    [VCA.Difficulty.RAID_MYTHIC] = true,
+    [VCA.Difficulty.RAID_LFR] = true
 }
 
 -- The EJ difficulty used when reading M+ dungeon loot pools.

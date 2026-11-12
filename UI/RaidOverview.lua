@@ -14,6 +14,8 @@ local function GetDifficultyName(diffID)
         return L["DIFFICULTY_HEROIC"] or "Heroic"
     elseif diffID == VCA.Difficulty.RAID_MYTHIC then
         return L["DIFFICULTY_MYTHIC"] or "Mythic"
+    elseif diffID == VCA.Difficulty.RAID_LFR then
+        return L["DIFFICULTY_LFR"] or "Raid Finder"
     end
     return "Unknown"
 end
@@ -25,14 +27,15 @@ local PADDING = 12
 local ROW_H = 26
 local ICON_SIZE = 20
 
-local COL_BOSS_X = 0
+local CARD_PAD = 8 -- inner margin of the boss cards
+local COL_BOSS_X = CARD_PAD
 local COL_BOSS_W = 200
 local COL_SPEC_ICON_X = 204
 local COL_SPEC_NAME_X = 228
 local COL_SPEC_NAME_W = 100
-local COL_LOOTED_R = -(64 + 4)
+local COL_LOOTED_R = -(64 + 4 + CARD_PAD)
 local COL_LOOTED_W = 53
-local COL_PCT_R = 0
+local COL_PCT_R = -CARD_PAD
 local COL_PCT_W = 64
 
 local frame = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
@@ -94,8 +97,9 @@ subtitleText:SetPoint("TOPLEFT", 18, -40)
 subtitleText:SetText("|cff888888" .. L["RAID_OVERVIEW_SUBTITLE"] .. "|r")
 
 local raidScanBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-raidScanBtn:SetSize(110, 22)
-raidScanBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -38, -30)
+-- On the title row and wide enough for the longer translations, so it never runs over the subtitle.
+raidScanBtn:SetSize(170, 22)
+raidScanBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -34, -12)
 raidScanBtn:SetText(L["SCAN_BTN"])
 
 local function UpdateRaidScanButton()
@@ -123,6 +127,10 @@ raidScanBtn:SetScript("OnClick", function()
         return
     end
     local diffID = Overview.difficultyID or VCA.Difficulty.RAID_MYTHIC
+    if not VCA.VoidcacheContext.raid[diffID] then
+        DEFAULT_CHAT_FRAME:AddMessage(L["SCAN_UNAVAILABLE_LFR"])
+        return
+    end
     local diffName = GetDifficultyName(diffID)
     local bodyText = string.format(L["RAID_SCAN_CONFIRM_BODY"], diffName, diffName)
     StaticPopupDialogs["VOIDCORE_RAID_SCAN_CONFIRM"].text =
@@ -271,8 +279,14 @@ local function GetOrCreateRow(parent)
         end
     end
 
-    local rowFrame = CreateFrame("Frame", nil, parent)
+    -- Each boss is a card: a bordered box that lights up when the boss has chosen items.
+    local rowFrame = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     rowFrame:SetHeight(ROW_H)
+    rowFrame:SetBackdrop({
+        bgFile = "Interface/Buttons/WHITE8X8",
+        edgeFile = "Interface/Buttons/WHITE8X8",
+        edgeSize = 1
+    })
 
     local bossLabel = rowFrame:CreateFontString(nil, "OVERLAY", "VCAFontNormal")
     bossLabel:SetJustifyH("LEFT")
@@ -310,12 +324,12 @@ local function GetOrCreateRow(parent)
     -- Thin progress bar along the bottom of the row: items obtained / items wanted.
     local barTrack = rowFrame:CreateTexture(nil, "BORDER")
     barTrack:SetHeight(3)
-    barTrack:SetPoint("BOTTOMLEFT", rowFrame, "BOTTOMLEFT", 4, 1)
-    barTrack:SetPoint("BOTTOMRIGHT", rowFrame, "BOTTOMRIGHT", -4, 1)
+    barTrack:SetPoint("BOTTOMLEFT", rowFrame, "BOTTOMLEFT", 5, 3)
+    barTrack:SetPoint("BOTTOMRIGHT", rowFrame, "BOTTOMRIGHT", -5, 3)
     barTrack:SetColorTexture(1, 1, 1, 0.08)
     local barFill = rowFrame:CreateTexture(nil, "ARTWORK")
     barFill:SetHeight(3)
-    barFill:SetPoint("BOTTOMLEFT", rowFrame, "BOTTOMLEFT", 4, 1)
+    barFill:SetPoint("BOTTOMLEFT", rowFrame, "BOTTOMLEFT", 5, 3)
     barFill:Hide()
 
     local row = {
@@ -531,6 +545,8 @@ local function Populate()
         row.frame:ClearAllPoints()
         row.frame:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, 0)
         row.frame:Show()
+        row.frame:SetBackdropColor(0, 0, 0, 0)
+        row.frame:SetBackdropBorderColor(0, 0, 0, 0)
         row.bossLabel:SetText("|cff888888" .. L["RAID_OVERVIEW_NO_DATA"] .. "|r")
         row.specIcon:Hide()
         row.specLabel:SetText("")
@@ -555,7 +571,13 @@ local function Populate()
 
         row.bossLabel:SetText("|cffdddddd" .. entry.name .. "|r")
 
-        if entry.hasSelected and entry.hasRanking then
+        local lit = entry.hasSelected and entry.hasRanking
+        local accent, edge = VCA.Theme.accent, VCA.Theme.border
+        row.frame:SetBackdropColor(accent[1], accent[2], accent[3], lit and 0.1 or 0.03)
+        row.frame:SetBackdropBorderColor(edge[1], edge[2], edge[3], lit and 0.9 or 0.3)
+        row.bossLabel:SetAlpha(lit and 1 or 0.6)
+
+        if lit then
             if entry.specIcon then
                 row.specIcon:SetTexture(entry.specIcon)
                 row.specIcon:Show()
@@ -571,7 +593,7 @@ local function Populate()
                 row.lootedLabel:SetText("|cff888888" .. obtained .. "/" .. entry.baseCount .. "|r")
 
                 local frac = obtained / entry.baseCount
-                local fill = math.max(1, (contentW - 8) * math.min(1, frac))
+                local fill = math.max(1, (contentW - 10) * math.min(1, frac))
                 local t = VCA.Theme.accent
                 row.barFill:SetColorTexture(t[1], t[2], t[3], 0.9)
                 row.barFill:SetWidth(fill)
@@ -593,7 +615,7 @@ local function Populate()
             row.pctLabel:SetText("|cff888888-|r")
         end
 
-        rowTop = rowTop + ROW_H + 2
+        rowTop = rowTop + ROW_H + 4
     end
 
     scrollChild:SetHeight(math.max(rowTop, 1))

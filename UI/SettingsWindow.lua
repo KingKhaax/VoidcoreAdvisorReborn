@@ -564,6 +564,85 @@ local function BuildPanes()
     SwitchRow(roll, "bonusRollConfirmEnabled", L["OPTIONS_BONUS_ROLL_CONFIRM"], L["OPTIONS_BONUS_ROLL_CONFIRM_TOOLTIP"])
     SwitchRow(roll, "brcConfirmEnabled", L["OPTIONS_BRC_CONFIRM"], L["OPTIONS_BRC_CONFIRM_TOOLTIP"])
     SwitchRow(roll, "brcSpecListEnabled", L["OPTIONS_BRC_SPEC_LIST"], L["OPTIONS_BRC_SPEC_LIST_TOOLTIP"])
+    SwitchRow(roll, "wantedSound", L["OPTIONS_WANTED_SOUND"], L["OPTIONS_WANTED_SOUND_TOOLTIP"])
+    Row(roll, L["OPTIONS_WANTED_SOUND_PICK"], L["OPTIONS_WANTED_SOUND_PICK_TOOLTIP"], function(row)
+        local WS = VCA.WantedSound
+        local box = CreateFrame("Frame", nil, row)
+        box:SetSize(150 + 8 + 64 + 8 + 70, 24)
+        local dd = Button(box, "", 150, nil)
+        dd:SetPoint("LEFT", box, "LEFT", 0, 0)
+        local name = dd:CreateFontString(nil, "OVERLAY", "VCAFontNormal")
+        name:SetPoint("LEFT", dd, "LEFT", 8, 0)
+        name:SetPoint("RIGHT", dd, "RIGHT", -18, 0)
+        name:SetJustifyH("LEFT")
+        name:SetWordWrap(false)
+        local caret = dd:CreateFontString(nil, "OVERLAY", "VCAFontNormalSmall")
+        caret:SetPoint("RIGHT", dd, "RIGHT", -6, 0)
+        caret:SetText("v")
+        local idBox = CreateFrame("EditBox", nil, box, "BackdropTemplate")
+        idBox:SetSize(64, 24)
+        idBox:SetPoint("LEFT", dd, "RIGHT", 8, 0)
+        idBox:SetBackdrop(FLAT)
+        idBox:SetBackdropColor(0.02, 0.06, 0.04, 1)
+        idBox:SetBackdropBorderColor(0.16, 0.35, 0.25, 1)
+        idBox:SetFontObject("ChatFontSmall")
+        idBox:SetTextInsets(6, 6, 0, 0)
+        idBox:SetAutoFocus(false)
+        idBox:SetNumeric(true)
+        idBox:SetMaxLetters(8)
+        local test = Button(box, L["OPTIONS_WANTED_SOUND_TEST"], 70, function()
+            WS.Play()
+        end)
+        test:SetPoint("LEFT", idBox, "RIGHT", 6, 0)
+        local function Label()
+            local key = GDB().wantedSoundKey or "epic"
+            for _, entry in ipairs(WS.LIST) do
+                if entry.key == key then
+                    name:SetText(L[entry.label])
+                end
+            end
+            idBox:SetText(tostring(GDB().wantedSoundID or ""))
+        end
+        function box.Update()
+            Label()
+        end
+        idBox:SetScript("OnEnterPressed", function(self)
+            local id = tonumber(self:GetText())
+            if id and id > 0 then
+                GDB().wantedSoundID = id
+                GDB().wantedSoundKey = "custom"
+                Label()
+                WS.Play()
+            end
+            self:ClearFocus()
+        end)
+        idBox:SetScript("OnEscapePressed", function(self)
+            Label()
+            self:ClearFocus()
+        end)
+        idBox:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:SetText(L["OPTIONS_WANTED_SOUND_ID_TIP"], 1, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        idBox:SetScript("OnLeave", function()
+            GameTooltip:Hide()
+        end)
+        dd:SetScript("OnClick", function(self)
+            local entries = {}
+            for _, entry in ipairs(WS.LIST) do
+                entries[#entries + 1] = {key = entry.key, label = L[entry.label]}
+            end
+            OpenChoiceList(self, entries, GDB().wantedSoundKey or "epic", function(key)
+                GDB().wantedSoundKey = key
+                Label()
+                WS.Play()
+            end, 220)
+        end)
+        widgets[#widgets + 1] = box
+        Label()
+        return box
+    end)
     ThemeRow(roll, "rollTheme", L["OPTIONS_ROLL_THEME"], L["OPTIONS_ROLL_THEME_TOOLTIP"], true, ApplyAndRefresh,
         function()
             if VCARollWindow and VCARollWindow:IsShown() then

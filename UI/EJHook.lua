@@ -347,6 +347,56 @@ syncFrame:SetScript("OnEvent", function(self, event)
         end)
     end, "VoidcoreAdvisor")
 
+    -- A "VCA" label in a box. Lit in the theme color while the window is shown, grey and struck through
+    -- while it is hidden, gold under the mouse. isOn() tells which one it is; it is re-read a few times
+    -- a second because the window can also be closed from elsewhere.
+    function VCA.EJHook.StyleToggle(btn, isOn)
+        local box = CreateFrame("Frame", nil, btn, "BackdropTemplate")
+        box:SetSize(34, 20)
+        box:SetPoint("CENTER")
+        box:SetBackdrop({
+            bgFile = "Interface/Buttons/WHITE8X8",
+            edgeFile = "Interface/Buttons/WHITE8X8",
+            edgeSize = 1
+        })
+        local text = box:CreateFontString(nil, "OVERLAY", "VCAFontNormal")
+        text:SetPoint("CENTER", 0, 0)
+        text:SetText("VCA")
+        local strike = box:CreateTexture(nil, "OVERLAY")
+        strike:SetHeight(1)
+        strike:SetPoint("LEFT", text, "LEFT", -1, 0)
+        strike:SetPoint("RIGHT", text, "RIGHT", 1, 0)
+        local hovered = false
+        local function Paint()
+            local on = isOn()
+            local c = hovered and {1, 0.82, 0} or (on and VCA.Theme.accent) or {0.36, 0.46, 0.41}
+            box:SetBackdropColor(c[1], c[2], c[3], on and 0.22 or 0.06)
+            box:SetBackdropBorderColor(c[1], c[2], c[3], 1)
+            text:SetTextColor(c[1], c[2], c[3], 1)
+            strike:SetColorTexture(c[1], c[2], c[3], 1)
+            strike:SetShown(not on)
+        end
+        btn:HookScript("OnEnter", function()
+            hovered = true
+            Paint()
+        end)
+        btn:HookScript("OnLeave", function()
+            hovered = false
+            Paint()
+        end)
+        btn:HookScript("OnClick", Paint)
+        btn:HookScript("OnShow", Paint)
+        local since = 0
+        btn:HookScript("OnUpdate", function(_, elapsed)
+            since = since + elapsed
+            if since > 0.25 then
+                since = 0
+                Paint()
+            end
+        end)
+        VCA.OnTheme(Paint)
+    end
+
     -- ── Toggle button (BonusLoot-Chest) ──────────────────────────────────────
     -- Small chest icon in the top-right of the Encounter Journal that lets
     -- the user show/hide the VoidcoreAdvisor panel.
@@ -355,20 +405,9 @@ syncFrame:SetScript("OnEvent", function(self, event)
     toggleBtn:SetFrameStrata("HIGH")
     toggleBtn:SetPoint("RIGHT", EncounterJournal.CloseButton, "LEFT", -4, 0)
 
-    local toggleIcon = toggleBtn:CreateTexture(nil, "ARTWORK")
-    toggleIcon:SetAllPoints()
-    toggleIcon:SetAtlas("azeritereforger-glow")
-    toggleIcon:SetDesaturated(true)
-    VCA.OnTheme(function()
-        local t = VCA.Theme.accent
-        toggleIcon:SetVertexColor(t[1], t[2], t[3], 1)
+    VCA.EJHook.StyleToggle(toggleBtn, function()
+        return not VCA.Panel.IsMinimized()
     end)
-
-    local toggleHighlight = toggleBtn:CreateTexture(nil, "HIGHLIGHT")
-    toggleHighlight:SetSize(32, 32)
-    toggleHighlight:SetPoint("CENTER")
-    toggleHighlight:SetAtlas("azeritereforger-glow")
-    toggleHighlight:SetVertexColor(1, 0.82, 0, 0.7)
 
     toggleBtn:SetScript("OnClick", function()
         if VCA.Panel.IsMinimized() then
@@ -404,20 +443,9 @@ syncFrame:SetScript("OnEvent", function(self, event)
     overviewToggleBtn:SetFrameStrata("HIGH")
     overviewToggleBtn:SetPoint("RIGHT", EncounterJournal.CloseButton, "LEFT", -4, 0)
 
-    local overviewIcon = overviewToggleBtn:CreateTexture(nil, "ARTWORK")
-    overviewIcon:SetAllPoints()
-    overviewIcon:SetAtlas("azeritereforger-glow")
-    overviewIcon:SetDesaturated(true)
-    VCA.OnTheme(function()
-        local t = VCA.Theme.accent
-        overviewIcon:SetVertexColor(t[1], t[2], t[3], 1)
+    VCA.EJHook.StyleToggle(overviewToggleBtn, function()
+        return not VCA.DungeonOverview.IsMinimized()
     end)
-
-    local overviewHighlight = overviewToggleBtn:CreateTexture(nil, "HIGHLIGHT")
-    overviewHighlight:SetSize(32, 32)
-    overviewHighlight:SetPoint("CENTER")
-    overviewHighlight:SetAtlas("azeritereforger-glow")
-    overviewHighlight:SetVertexColor(1, 0.82, 0, 0.7)
 
     overviewToggleBtn:SetScript("OnClick", function()
         if VCA.DungeonOverview.IsMinimized() then

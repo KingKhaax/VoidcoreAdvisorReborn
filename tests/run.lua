@@ -143,6 +143,8 @@ dofile("tests/tank_tests.lua")
 dofile("tests/scan_tests.lua")
 dofile("tests/gear_tests.lua")
 dofile("tests/detection_tests.lua")
+dofile("tests/update_tests.lua")
+dofile("tests/wanted_tests.lua")
 
 print(string.format("%d tests, %d failed", total, failures))
 os.exit(failures == 0 and 0 or 1)

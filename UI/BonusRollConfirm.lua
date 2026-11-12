@@ -246,14 +246,15 @@ win:EnableMouseMotion(true)
 win:SetClampedToScreen(true)
 win:SetMovable(true)
 win:RegisterForDrag("LeftButton")
+-- The window of a real roll stays where it was placed: it only moves while the position sample is open.
 win:SetScript("OnDragStart", function(self)
-    if not layoutPreview then
+    if isPreview and not layoutPreview then
         self:StartMoving()
     end
 end)
 win:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
-    if layoutPreview then
+    if layoutPreview or not isPreview then
         return
     end
     local point, _, relPoint, x, y = self:GetPoint()
@@ -397,7 +398,7 @@ end
 -- a Mythic+ key goes from grey (+2) to the color of a perfect parse (+10 and above), and a raid
 -- difficulty is green (Normal), purple (Heroic) or gold (Mythic).
 local KEY_COLORS = {"9d9d9d", "1eff00", "1eff00", "0070ff", "0070ff", "a335ee", "a335ee", "a335ee", "e5cc80"}
-local RAID_DIFF_COLORS = {[14] = "1eff00", [15] = "a335ee", [16] = "e5cc80"}
+local RAID_DIFF_COLORS = {[14] = "1eff00", [15] = "a335ee", [16] = "e5cc80", [17] = "0070ff"}
 
 local function KeyLevelColor(level)
     local i = math.min(#KEY_COLORS, math.max(1, (tonumber(level) or 2) - 1))
@@ -1623,7 +1624,7 @@ function BRC.Show()
     -- If SPELL_CONFIRMATION_PROMPT fired before this addon loaded (e.g. after /reload),
     -- pull the active prompt data directly.
     if not cachedPromptData then
-        local prompts = GetSpellConfirmationPromptsInfo()
+        local prompts = GetSpellConfirmationPromptsInfo and GetSpellConfirmationPromptsInfo()
         if prompts then
             for _, entry in pairs(prompts) do
                 if entry.currencyID == VCA.VOIDCORE_CURRENCY_ID then
@@ -1944,7 +1945,7 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
         end
     elseif event == "SPELL_CONFIRMATION_PROMPT" then
         local spellID = ...
-        local prompts = GetSpellConfirmationPromptsInfo()
+        local prompts = GetSpellConfirmationPromptsInfo and GetSpellConfirmationPromptsInfo()
         if prompts then
             for _, entry in pairs(prompts) do
                 if entry.spellID == spellID and entry.currencyID == VCA.VOIDCORE_CURRENCY_ID then

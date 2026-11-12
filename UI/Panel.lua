@@ -1541,7 +1541,8 @@ local function GetSlotSortOrder(itemID)
     end
     local _, _, _, equipLoc = C_Item.GetItemInfoInstant(itemID)
     if not equipLoc or equipLoc == "" then
-        return 99
+        -- Tier tokens have no equip slot: they head the list, in a group of their own.
+        return (VCA.GearFilter and VCA.GearFilter.IsToken(itemID)) and 0 or 99
     end
     return SLOT_SORT_ORDER[equipLoc] or 99
 end
@@ -2028,12 +2029,34 @@ end)
 
 VCA.Detection.SetOnItemDetectedCallback(function(itemID, source, itemLevel)
     -- Chat message (with the item level the roll gave, so a wrong difficulty is easy to spot)
-    local itemName = C_Item.GetItemNameByID(itemID) or tostring(itemID)
-    if itemLevel then
-        itemName = itemName .. " (ilvl " .. itemLevel .. ")"
+    local function Announce()
+        local itemName = C_Item.GetItemNameByID(itemID) or tostring(itemID)
+        -- The roll did not give its item level (the item was not known yet): use the one of the difficulty it
+        -- dropped on, or failing that the one of the item itself.
+        local ilvl = itemLevel or (source.sourceType == VCA.ContentType.RAID and
+                         VCA.Detection.GetRaidLevel(source.difficultyID)) or
+                         (C_Item.GetDetailedItemLevelInfo and C_Item.GetDetailedItemLevelInfo(itemID))
+        if ilvl and ilvl > 0 then
+            itemName = itemName .. " (ilvl " .. ilvl .. ")"
+        end
+        local link = "|cnIQ4:|Hvcaitem:" .. itemID .. ":" .. (ilvl or "") .. "|h" .. itemName .. "|h|r"
+        print(VCA.Theme.hdr .. "VoidcoreAdvisor Reborn:|r " .. string.format(L["DETECTED_OBTAINED"], link))
     end
-    local link = "|cnIQ4:|Hvcaitem:" .. itemID .. ":" .. (itemLevel or "") .. "|h" .. itemName .. "|h|r"
-    print(VCA.Theme.hdr .. "VoidcoreAdvisor Reborn:|r " .. string.format(L["DETECTED_OBTAINED"], link))
+    if C_Item.GetItemNameByID(itemID) then
+        Announce()
+    else
+        -- The client does not know this item yet (it would read as a bare number): wait for it to load, and
+        -- only if the server has not answered in 15 seconds say it with the number.
+        local said = false
+        local function Once()
+            if not said then
+                said = true
+                Announce()
+            end
+        end
+        Item:CreateFromItemID(itemID):ContinueOnItemLoad(Once)
+        C_Timer.After(15, Once)
+    end
 
     -- Remove from saved selections now that it's obtained.
     VCA.Data.RemoveSelectedItem(source.sourceType, source.sourceID, source.difficultyID, itemID)

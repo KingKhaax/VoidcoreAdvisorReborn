@@ -1,3 +1,25 @@
+Version: 2.12.0
+2026/12/02 Released
+
+🔮 New
+- [Voidcore roll] A sound plays when a Voidcore roll gives you an item you had selected as wanted. You can turn it on or off, pick another sound from a list or type any game sound ID in Settings > bonus roll.
+- [Raid Finder] Raid Finder (LFR) is now supported like Normal, Heroic and Mythic: the loot lists, the odds, the list of remaining items per specialization, the wanted items, the roll window and the obtained-item tracking all work there. The loot lists of LFR are read by the addon from the Adventure Guide by itself. The Voidcache scan is still not available in LFR. Suggested by ookami313 on CurseForge.
+- [Update notice] The addon now tells you in the chat when a newer version is available, with the version you have and the one to download, in the language of your game. It also learns it from other players who have the addon.
+
+💪 Improvement
+- [Raid] The boss rows of the raid overview are now cards.
+- [Adventure Guide] The button that shows or hides the panel is now a "VCA" tag: it lights up when the panel is on and turns grey and struck through when it is off.
+- [Loot list] The loot list is grouped by slot, with a header for each slot (tier tokens first).
+- [Rolls] The extra roll window stays fixed where you put it; it only moves while you edit it from Move window.
+- [Chat] The "detected automatically" message waits for the item to load and always shows its name with the item level in brackets.
+
+🛠️ Fix
+- [Scan] The Voidcache scan tries more tooltip contexts and also accepts a short tooltip when it names a known item. When it still cannot read a tooltip, the report shows how many lines the game returned, so the problem can be reported.
+- [Season] Logging in with a character saved by an older version no longer shows the false "New season detected" message or clears your selected and obtained items.
+- [Raid] In the raid overview, the "Scan loot specs" button no longer runs over the subtitle; it sits on the title row and is wide enough for the longer translations.
+
+---
+
 Version: 2.11.10
 2026/11/04 Released
 

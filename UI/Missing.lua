@@ -15,7 +15,7 @@ local function Build()
 
 local WIDTH, HEIGHT = 540, 470
 local ROW_H = 26
-local RAID_DIFFICULTIES = {[14] = true, [15] = true, [16] = true}
+local RAID_DIFFICULTIES = {[14] = true, [15] = true, [16] = true, [17] = true}
 local raidDifficulty = 15
 
 local frame = CreateFrame("Frame", "VCAMissingFrame", UIParent, "BackdropTemplate")
@@ -174,7 +174,7 @@ end
 function Missing.Refresh()
     local entries, specID = BuildEntries()
     local specName = specID and select(2, GetSpecializationInfoByID(specID)) or "?"
-    local diffName = L["DIFFICULTY_" .. ({[14] = "NORMAL", [15] = "HEROIC", [16] = "MYTHIC"})[raidDifficulty]] or ""
+    local diffName = L["DIFFICULTY_" .. ({[14] = "NORMAL", [15] = "HEROIC", [16] = "MYTHIC", [17] = "LFR"})[raidDifficulty]] or ""
     subtitle:SetText(string.format("%s  \226\128\162  %s  \226\128\162  %d", specName, diffName, #entries))
 
     for i, entry in ipairs(entries) do

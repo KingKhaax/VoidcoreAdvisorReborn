@@ -101,6 +101,7 @@ The overlay can be enabled or disabled on the Options page. The per-spec item co
 - Detection and panel source state is cleared on zone transitions to prevent stale dungeon data from persisting after leaving an instance.
 
 ### <img src="docs/icons/inv_misc_gear_01.jpg" width="24" height="24" alt="" align="absmiddle"> UI
+- A sound plays when a Voidcore roll gives you an item you had selected as wanted (Settings > bonus roll: on/off, a list of game sounds or any sound ID you type, and a Test button).
 
 - The chance column in both the Dungeon Overview and Raid Overview is wider (64 px) and word-wrap is disabled on all column headers and row labels, fixing a layout shift that caused the header to appear truncated and shifted downward on some characters.
 - The Options page now includes a Preview button next to the reminder toggle so you can inspect the popup appearance without entering a dungeon.

@@ -110,7 +110,8 @@ local function GetRichRow(i)
             end
             ChatEdit_InsertLink(link)
         elseif IsModifiedClick("DRESSUP") then
-            DressUpLink(self.link)
+            local dress = DressUpItemLink or DressUpLink
+            if dress then dress(self.link) end
         end
     end)
     richRows[i] = row
