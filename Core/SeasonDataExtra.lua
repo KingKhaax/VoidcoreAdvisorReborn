@@ -203,3 +203,23 @@ VCA.SeasonDataExtra = {
         }
     }
 }
+
+-- Items the Adventure Guide lists for a spec but the Voidcache never offers to it, checked in game.
+-- [ejInstanceID] = { [specID] = itemID }
+VCA.NotInVoidcache = {
+    [1322] = {[270] = 273794},
+    [1313] = {[270] = 250224},
+    [1309] = {[268] = 250259},
+}
+
+local dungeons = VCA.SeasonData and VCA.SeasonData.dungeons
+for instanceID, bySpec in pairs(VCA.NotInVoidcache) do
+    for specID, itemID in pairs(bySpec) do
+        local list = dungeons and dungeons[instanceID] and dungeons[instanceID].bySpec[specID]
+        for i = #(list or {}), 1, -1 do
+            if list[i] == itemID then
+                table.remove(list, i)
+            end
+        end
+    end
+end

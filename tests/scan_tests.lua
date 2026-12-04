@@ -100,3 +100,15 @@ test("Scan: a short tooltip is read when it names a known item, and a thin one w
     assert(Scan.ParseTooltip(short, 2, {["Other"] = 2}) == nil, "short and unknown")
     assert(Scan.ParseTooltip(nil, 0) == nil)
 end)
+
+test("Scan: it keeps asking for one tooltip variant and tries the rest only on the last attempt", function()
+    local real, calls = C_TooltipInfo, 0
+    C_TooltipInfo = {GetItemByID = function() calls = calls + 1 return {lines = {{leftText = "Nebulous Voidcache"}}} end}
+    local contexts = {{190, 10}, {16}, {}}
+    Scan.FetchTooltip(1, contexts, nil, 0)
+    assert(calls == 1, "one request while waiting, got " .. calls)
+    calls = 0
+    Scan.FetchTooltip(1, contexts, nil, 12)
+    assert(calls == 3, "all variants on the last attempt, got " .. calls)
+    C_TooltipInfo = real
+end)

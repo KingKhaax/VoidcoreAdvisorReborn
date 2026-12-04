@@ -122,6 +122,15 @@ check("Missing.Refresh", function() VCA.Missing.Refresh() end)
 check("slash theme", function() SlashCmdList["VOIDCOREADVISOR"]("theme purple"); assert(VCA.Theme == VCA.Themes.purple) SlashCmdList["VOIDCOREADVISOR"]("theme green") end)
 check("slash help", function() SlashCmdList["VOIDCOREADVISOR"]("") end)
 check("slash missing", function() SlashCmdList["VOIDCOREADVISOR"]("missing 16") end)
+check("items the Voidcache never offers leave the spec pool", function()
+    for instanceID, bySpec in pairs(VCA.NotInVoidcache) do
+        for specID, itemID in pairs(bySpec) do
+            local list = VCA.SeasonData.dungeons[instanceID].bySpec[specID]
+            assert(#list > 0)
+            for _, id in ipairs(list) do assert(id ~= itemID, "still listed " .. itemID) end
+        end
+    end
+end)
 check("SeasonDataExtra shape", function()
     local e = VCA.SeasonDataExtra and VCA.SeasonDataExtra[1324]
     assert(e and e.instanceID == 1324 and e.mapID == 3095, "entry")

@@ -1,3 +1,11 @@
+Version: 2.12.1
+2026/12/04 Released
+
+🛠️ Fix
+- [Scan] The Voidcache scan now waits for the game to load the loot list of each cache, which arrives a few seconds after the first request. This fixes the scan reading no tooltips at all ("0 of 24", 6 lines each). The scan takes longer than before. Reported by Toptek on CurseForge.
+- [Loot list] Removed three trinkets the Voidcache never offers to a spec although the Adventure Guide lists them: Mistweaver Monk in Altar of Fangs and Voidscar Arena, and Brewmaster Monk in The Blinding Vale.
+
+---
 Version: 2.12.0
 2026/12/02 Released
 

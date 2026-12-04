@@ -19,8 +19,8 @@ local Scan = VCA.VoidcacheScan
 
 -- ── Tuning constants ──────────────────────────────────────────────────────────
 
-local MAX_RETRIES = 5 -- per (spec, dungeon) pair before giving up
-local RETRY_DELAY = 0.35 -- seconds between retries for the same item
+local MAX_RETRIES = 12 -- per (spec, dungeon) pair before giving up
+local RETRY_DELAY = 0.5 -- seconds between retries for the same item
 local STEP_DELAY = 0.5 -- seconds between successful scan steps (slowed for readable logs)
 local SPEC_CHANGE_DELAY = 1.2 -- seconds to wait after SetLootSpecialization
 local MIN_LINES = 7 -- minimum tooltip lines required for a valid read
@@ -129,9 +129,13 @@ Scan.ParseTooltip = ParseVoidcacheTooltip -- exposed for the tests
 -- The Voidcache tooltip for the first context that gives a readable one. The newer contexts come first;
 -- if the game gives nothing (or something the parser cannot read) for them, the older one is tried, so a
 -- wrong guess for a difficulty never leaves the scan blind. contexts = { {ctx, keyLevel}, ... }.
-local function FetchCacheTooltip(itemID, contexts, nameCache)
+local function FetchCacheTooltip(itemID, contexts, nameCache, retries)
     local tooltipData
-    for _, c in ipairs(contexts) do
+    -- The loot list arrives a few seconds after the first request, so keep asking for the same variant
+    -- and only try the others on the last attempt.
+    local count = (retries or 0) >= MAX_RETRIES and #contexts or 1
+    for i = 1, count do
+        local c = contexts[i]
         local ok, data = pcall(C_TooltipInfo.GetItemByID, itemID, nil, c[1], c[2])
         if ok and data and data.lines and #data.lines > 0 then
             if not tooltipData or #data.lines > #tooltipData.lines then
@@ -144,6 +148,8 @@ local function FetchCacheTooltip(itemID, contexts, nameCache)
     end
     return tooltipData
 end
+
+Scan.FetchTooltip = FetchCacheTooltip -- exposed for the tests
 
 -- Line counts of the tooltips the scan gave up on, shown in the report so a failure can be diagnosed.
 local _diag = {}
@@ -471,7 +477,7 @@ ScanStep = function()
     local poolNames = _state.nameCaches[specEntry.specID] and _state.nameCaches[specEntry.specID][dungeonEntry.instanceID]
     local tooltipData = FetchCacheTooltip(dungeonEntry.voidcacheID,
         {{ctx.mythicPlus, keyLevel}, {ctx.mythicPlus, ctx.keystoneMin}, {ctx.mythicPlusFallback, 10},
-         {ctx.mythicPlusFallback}, {}}, poolNames)
+         {ctx.mythicPlusFallback}, {}}, poolNames, _state.retries)
     local numLines = (tooltipData and tooltipData.lines) and #tooltipData.lines or 0
     local parsed = ParseVoidcacheTooltip(tooltipData, numLines, poolNames)
 
@@ -800,7 +806,7 @@ RaidScanStep = function()
     local ctx = VCA.VoidcacheContext
     local poolNames = _raidState.nameCaches[specEntry.specID] and _raidState.nameCaches[specEntry.specID][encounterEntry.encounterID]
     local tooltipData = FetchCacheTooltip(encounterEntry.voidcacheID,
-        {{ctx.raid[_raidState.difficultyID] or ctx.raidFallback}, {ctx.raidFallback}, {}}, poolNames)
+        {{ctx.raid[_raidState.difficultyID] or ctx.raidFallback}, {ctx.raidFallback}, {}}, poolNames, _raidState.retries)
     local numLines = (tooltipData and tooltipData.lines) and #tooltipData.lines or 0
     local parsed = ParseVoidcacheTooltip(tooltipData, numLines, poolNames)
 
