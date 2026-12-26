@@ -112,6 +112,7 @@ frame:SetScript("OnEvent", function(self, event, loadedAddon)
                     btn:SetSize(100, 22)
                     btn:SetPoint("RIGHT", self, "RIGHT", -16, 0)
                     btn:SetText(L["OPTIONS_PREVIEW_REMINDER"])
+                    VCA.SkinTemplateButton(btn, nil)
                     btn:SetScript("OnClick", function(button)
                         if button.vcaAction then
                             button.vcaAction()

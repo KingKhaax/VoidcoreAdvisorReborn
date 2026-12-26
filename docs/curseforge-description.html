@@ -5,11 +5,13 @@
 <h2>What it does</h2>
 <p>VoidcoreAdvisor Reborn is a World of Warcraft addon for Retail (patch 12.1.7) that helps you make informed decisions when spending Nebulous Voidcores. It attaches a side panel to the Adventure Guide (Encounter Journal) that displays the full loot pool for each raid boss or Mythic+ dungeon, broken down by specialization, alongside probability rankings that show which loot spec gives you the best odds of receiving the items you are after.</p>
 <p>When you open the Adventure Guide and browse a boss or dungeon, the addon automatically shows every item available from that source. You can select the specific items you are chasing, and the panel recalculates the probability for each of your specializations in real time, telling you the exact percentage chance that a Voidcore roll will land on one of your selected items for each spec. Specs with smaller remaining loot pools rank higher because each individual item has a greater share of the roll.</p>
-<p><img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/panel-boss-v3.png" alt="Loot and spec ranking for a raid boss" width="600"></p>
+<p><img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/panel-boss-v4.png" alt="Loot and spec ranking for a raid boss" width="600"></p>
 <p>The addon tracks which items you have already obtained, either through manual marking, through automatic detection after boss kills and Mythic+ completions, or by scanning your loot specializations against the Nebulous Voidcache and choosing which of the items the scan finds to mark. Obtained items are excluded from the remaining pool calculations, so your probability numbers stay accurate as you gear up over the course of a season. Item selections and obtained status are saved per character.</p>
 
 <h2>What's new in Reborn</h2>
 <ul>
+<li><strong>A new Great Vault window.</strong> The weekly Great Vault now opens in a cleaner window: one row per activity (raids, dungeons, world), the item level and upgrade track of every reward, your two specializations, and the Voidcore option. It works on top of Blizzard's window, so claiming is exactly the same. See the Great Vault section below.</li>
+<li><strong>New look for every button:</strong> gradient fill with cut corners, brighter on hover and darker when pressed. The text of a button always fits: it shrinks, and is cut with "..." only as a last resort.</li>
 <li><strong>Safer cycle resets:</strong> when a specialization finishes the pool of a boss or dungeon and its marks are cleared to start a new cycle, the chat says so with an <strong>[Undo]</strong> link that puts them back. The addon also checks its loot lists against the Adventure Guide by itself once per version, and the raid tier tokens are listed again.</li>
 <li><strong>The scan asks before it marks anything.</strong> When the Voidcache scan (dungeons or raids) or <code>/void scan owned</code> finishes, it opens a window with every item it found (name, boss or dungeon and specializations), all unticked. Tick the ones you really got from a Voidcore roll and press <strong>Mark selected</strong>; closing the window changes nothing. A scan only adds marks and never clears the ones you already had.</li>
 <li><strong>Its own color:</strong> that window is green by default and has a <strong>Color</strong> button in its header, next to the X, with a palette of every theme of the addon. The choice is saved.</li>
@@ -58,7 +60,7 @@
 
 <h2>Mythic+ dungeons and raids</h2>
 <p>The panel works for raid bosses (Normal, Heroic, Mythic) and for Mythic+ dungeons, with an adjustable key level that updates tooltip item levels to match the Voidcore reward track. Slot filters and spec/item filtering with cross-column highlighting help you compare options.</p>
-<p><img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/panel-mplus-v3.png" alt="Mythic+ dungeon panel" width="560"> <img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/panel-raid-v3.png" alt="Raid overview with the odds per boss" width="440"></p>
+<p><img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/panel-mplus-v4.png" alt="Mythic+ dungeon panel" width="560"> <img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/panel-raid-v4.png" alt="Raid overview with the odds per boss" width="440"></p>
 
 <h2>Mark rolled item</h2>
 <p>Got an item from a Voidcore roll that the addon did not track? Press the green <strong>Mark rolled item</strong> bar at the bottom of the loot list, then click the items you got. Click an item again to unmark it, or hold Shift and click a second item to mark everything in between.</p>
@@ -70,6 +72,20 @@
 <li><strong>Position:</strong> Move window opens the sample where you left the window and you drag it from there; Save closes the sample, and Reset sends the window back to its default spot. Trying layouts never changes the saved position.</li>
 </ul>
 <p><img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/roll-window.png" alt="Bonus roll window" width="357"></p>
+
+<h2>Great Vault</h2>
+<p>When you open the weekly Great Vault, Reborn shows a window of its own on top of Blizzard's. Nothing about claiming changes: you pick a reward and confirm it the same way, and Blizzard's warnings still appear. If another addon breaks Blizzard's vault frame, the original window comes back by itself.</p>
+<p><img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/great-vault-v4.png" alt="Great Vault window with the rewards of the week" width="800"></p>
+<ul>
+<li><strong>Every reward at a glance:</strong> icon with its quality border, name colored by quality, item level and upgrade track (Veteran, Champion, Hero, Myth). Hover an icon for the real item tooltip; hold Shift to compare it with what you wear. Shift-click links the item in chat and Ctrl-click tries it on.</li>
+<li><strong>How much it upgrades you:</strong> each piece shows the item levels it adds over your gear, and the best one is marked.</li>
+<li><strong>Locked slots tell you what is missing,</strong> each row says how many more you need for the next piece, and once the vault is open an empty slot reads "No item". The claim button names the piece you picked, and clicking it again unselects it.</li>
+<li><strong>Header:</strong> your current specialization, your loot specialization (the one the vault uses) and your item level, colored by the best upgrade track reached by at least 3 of every 4 equipped pieces. Hover it for the list of your pieces and their tracks.</li>
+<li><strong>Unclaimed chests:</strong> if you still have vaults from previous weeks, a notice tells you, the claim button pulses and a soft chime plays once each time you open it (you can turn it off).</li>
+<li>Esc closes it and Shift-drag moves it. The color follows your loot specialization, your class or gold.</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/great-vault-pending-v4.png" alt="Notice about unclaimed weekly chests" width="520"> <img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/settings-vault-v4.png" alt="Settings window, Great Vault tab" width="400"></p>
+<p>The Great Vault tab of the settings turns the window on or off (off brings Blizzard's original back), changes its size from 60% to 140% and its color, turns the alert sound on or off, previews the window and the unclaimed-chest notice, and has a Reset position button.</p>
 
 <h2>Voidcache loot scanning</h2>
 <p>The addon can read the Nebulous Voidcache tooltip for every one of your loot specializations to determine exactly which items each spec can receive. Items missing from the tooltip may be items you already got from a Voidcore roll, so when the scan finishes it opens a window with every item it found, all unticked: tick the ones you really got and press <strong>Mark selected</strong>, and they leave that spec's remaining pool. Closing the window changes nothing, and a scan only adds marks. The scan waits until the tooltip data has fully loaded, stops if you enter combat or change your loot spec, and saves a backup first; if the results look wrong, type <code>/void restore</code> to roll back.</p>
@@ -87,8 +103,8 @@
 
 <h2>Options, themes and commands</h2>
 <p>The settings window (type <code>/void open</code>, or press the button of the addon in Game Menu &gt; Options &gt; AddOns) lets you choose the color theme of the settings window itself, of the panel, of the bonus roll window and of the reminder popup (a selector with arrows and a drop-down list with every theme, and a Preview button), the layout of the bonus roll window, the font and the text size, and toggle the bonus roll window, the confirmation step, the recommendation popup (also in front of raid bosses), the cumulative odds line and the per-spec item lists.</p>
-<p><img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/settings-general-v3.png" alt="Settings window, General tab" width="400"> <img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/settings-reminder-v3.png" alt="Settings window, Loot Spec Reminder tab" width="400"></p>
-<p><img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/settings-roll-v3.png" alt="Settings window, Bonus Roll tab" width="400"> <img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/settings-tools-v3.png" alt="Settings window, Tools tab" width="400"></p>
+<p><img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/settings-general-v4.png" alt="Settings window, General tab" width="400"> <img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/settings-reminder-v4.png" alt="Settings window, Loot Spec Reminder tab" width="400"></p>
+<p><img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/settings-roll-v4.png" alt="Settings window, Bonus Roll tab" width="400"> <img src="https://raw.githubusercontent.com/KingKhaax/VoidcoreAdvisorReborn/master/docs/screenshots/settings-tools-v4.png" alt="Settings window, Tools tab" width="400"></p>
 <ul>
 <li><code>/void</code> shows the list of commands.</li>
 <li><code>/void open</code> opens the addon settings window (themes, previews and tools).</li>

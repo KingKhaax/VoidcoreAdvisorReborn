@@ -1,3 +1,5 @@
 .github/
 .vscode/
 references/
+.omc/
+docs/.omc/

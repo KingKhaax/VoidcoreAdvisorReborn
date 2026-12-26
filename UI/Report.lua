@@ -145,6 +145,7 @@ end
 local actionBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
 actionBtn:SetSize(140, 24)
 actionBtn:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -16, 14)
+VCA.SkinTemplateButton(actionBtn, "green")
 
 local footer = frame:CreateFontString(nil, "OVERLAY", "VCAFontHighlightSmall")
 footer:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 16, 18)

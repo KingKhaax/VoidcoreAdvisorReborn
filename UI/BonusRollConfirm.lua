@@ -830,38 +830,18 @@ local winRollPrompt = win:CreateFontString(nil, "OVERLAY", "VCAFontHighlight")
 winRollPrompt:SetText(L["BONUS_ROLL_CONFIRM_QUESTION"])
 winRollPrompt:Hide()
 
--- Flat button with a coloured fill, black border and gold label.
+-- Skinned button (gradient, cut corners; see Core/ButtonSkin.lua) with a coloured fill.
 local function CreateSkinnedButton(r, g, b)
-    local btn = CreateFrame("Button", nil, win, "BackdropTemplate")
+    local btn = CreateFrame("Button", nil, win)
     btn:SetHeight(24)
-    btn:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8X8",
-        edgeFile = "Interface\\Buttons\\WHITE8X8",
-        edgeSize = 1
-    })
     btn.fillAlpha = 1
-    function btn:SetFillAlpha(a)
-        self.fillAlpha = a
-        self:SetBackdropColor(r, g, b, a)
-    end
-    btn:SetBackdropColor(r, g, b, 1)
-    btn:SetBackdropBorderColor(0, 0, 0, 1)
     btn:SetNormalFontObject("VCAFontNormal")
     btn:SetHighlightFontObject("VCAFontHighlight")
-    local shine = btn:CreateTexture(nil, "ARTWORK")
-    shine:SetPoint("TOPLEFT", btn, "TOPLEFT", 1, -1)
-    shine:SetPoint("TOPRIGHT", btn, "TOPRIGHT", -1, -1)
-    shine:SetHeight(1)
-    shine:SetColorTexture(1, 1, 1, 0.28)
-    local hover = btn:CreateTexture(nil, "HIGHLIGHT")
-    hover:SetAllPoints()
-    hover:SetColorTexture(1, 1, 1, 0.14)
-    btn:SetScript("OnMouseDown", function(self)
-        self:SetBackdropColor(r * 0.7, g * 0.7, b * 0.7, self.fillAlpha)
-    end)
-    btn:SetScript("OnMouseUp", function(self)
-        self:SetBackdropColor(r, g, b, self.fillAlpha)
-    end)
+    VCA.SkinButton(btn, r, g, b)
+    function btn:SetFillAlpha(a)
+        self.fillAlpha = a
+        self:SetSkinColor(r, g, b, a)
+    end
     return btn
 end
 
@@ -883,7 +863,7 @@ end
 BRC.DoRoll = DoRoll
 BRC.DoPass = DoPass
 
-local rollBtn = CreateSkinnedButton(0.14, 0.42, 0.16)
+local rollBtn = CreateSkinnedButton(0.22, 0.58, 0.15)
 rollBtn:SetText(ROLL_BTN_TEXT)
 rollBtn:SetScript("OnClick", function()
     if IsConfirmEnabled() then
@@ -899,7 +879,7 @@ end)
 
 -- â”€â”€ Pass button â€” 2-click confirmation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-local passBtn = CreateSkinnedButton(0.5, 0.09, 0.09)
+local passBtn = CreateSkinnedButton(0.62, 0.14, 0.15)
 passBtn:SetText(PASS_BTN_TEXT)
 passBtn:SetScript("OnClick", function()
     if IsConfirmEnabled() then
@@ -1350,6 +1330,9 @@ local function SetHeader(size, point, relPoint, x, y, textW, centered)
     winItemSub:SetWidth(textW)
     winItemSub:SetJustifyH(justify)
     winItemSub:SetWordWrap(true)
+    winVoidcoreInfo:SetWidth(textW)
+    winVoidcoreInfo:SetJustifyH(justify)
+    winVoidcoreInfo:SetWordWrap(true)
     if centered then
         At(winItemName, "TOP", winItemIcon, "BOTTOM", 0, -6)
         At(winItemSub, "TOP", winItemName, "BOTTOM", 0, -1)
@@ -1361,9 +1344,22 @@ local function SetHeader(size, point, relPoint, x, y, textW, centered)
     end
 end
 
+-- Height of a wrapping text: the measured one, or the lines its width needs when the measure is stale.
+local function WrappedHeight(fs)
+    local h = fs:GetStringHeight() or 0
+    local text, w = fs:GetText(), fs:GetWidth() or 0
+    if text and text ~= "" and w > 0 and fs.GetUnboundedStringWidth then
+        local full = fs:GetUnboundedStringWidth()
+        local line = select(2, fs:GetFont()) or 12
+        if type(full) == "number" and full > w then
+            h = math.max(h, math.ceil(full / w) * (line + 2))
+        end
+    end
+    return h
+end
+
 local function TextHeights()
-    return winItemName:GetStringHeight() or 14, winItemSub:GetStringHeight() or 0,
-        winVoidcoreInfo:GetStringHeight() or 14
+    return winItemName:GetStringHeight() or 14, WrappedHeight(winItemSub), math.max(WrappedHeight(winVoidcoreInfo), 14)
 end
 
 -- y where the first section below a header starting `top` pixels down begins.

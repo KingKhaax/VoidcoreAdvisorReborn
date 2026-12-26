@@ -428,6 +428,15 @@ SlashCmdList["VOIDCOREADVISOR"] = function(msg)
     elseif cmd == "preview" then
         VCA.ThemePreview.Toggle()
 
+    elseif cmd == "vault" then -- hidden on purpose: developer preview, not in /void help
+        if VCA.WeeklyVault then
+            if VCA.WeeklyVault.IsPreview() then
+                VCA.WeeklyVault.HidePreview()
+            else
+                VCA.WeeklyVault.ShowPreview((msg:match("^%s*%S+%s+(%S+)") or ""):lower() == "pending")
+            end
+        end
+
     elseif cmd == "resetpanel" then
         if VCA.Panel and VCA.Panel.ResetPlacement then
             VCA.Panel.ResetPlacement()

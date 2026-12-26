@@ -1,3 +1,20 @@
+Version: 2.13.0
+2026/12/26 Released
+
+🔮 New
+- [Great Vault] A new, cleaner window for the weekly Great Vault: one row per activity (raids, dungeons, world), the item level of each reward, and the Voidcore option with its icon and amount (x1, x2...). It works on top of Blizzard's window, so claiming and the confirmation are the same. New Great Vault tab in the settings: turn it on or off (off brings the original back), size from 60% to 140%, a preview, the color (by loot specialization by default, by class or gold), the alert sound, and a "Reset position" button.
+- [Great Vault] Items show their icon with the quality border and the real item tooltip, with the comparison with what you wear (Shift or "always compare"); Shift+click links the item in chat and Ctrl+click previews it. Item names are colored by upgrade track. Each piece shows how many item levels it adds over your gear and which one is the best. Locked slots say what is missing, rows say how many more you need for the next piece, empty slots read "No item" once the vault is open, and the claim button names the piece you picked. Clicking the selected piece again unselects it.
+- [Great Vault] The header shows your current specialization and your loot specialization (long names shrink to fit), and your average item level colored by the best upgrade track reached by at least 3 of every 4 equipped pieces (hover it for the list of pieces and their tracks).
+- [Great Vault] If you have vaults from previous weeks waiting to be claimed, a notice says so, and the claim button pulses with a soft two-note chime once per opening (can be turned off).
+- [Great Vault] Esc closes it, Shift+drag moves it, and the original window's warnings keep working. If another addon breaks Blizzard's vault frame, the original window comes back instead of an error loop.
+
+💪 Improvement
+- [Buttons] Every text button of the addon (roll window, panel, settings, overviews, reminder, report, scan selection, options) has a new look: gradient fill with cut corners, brighter on hover and darker when pressed. The text of a button always fits: it shrinks, and is cut with "..." only as a last resort.
+
+🛠️ Fix
+- [Voidcore roll] The "Cost: X · You have N" line is no longer covered by the Roll and Pass buttons in any layout, including delves, dungeons and raids, when the second line of the item wraps.
+
+---
 Version: 2.12.1
 2026/12/04 Released
 

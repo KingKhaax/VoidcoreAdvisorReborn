@@ -78,26 +78,18 @@ end
 local buttons = {} -- repainted when the theme of this window changes
 
 local function Button(parent, text, width, onClick)
-    local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    local b = CreateFrame("Button", nil, parent)
     b:SetSize(width, 24)
-    b:SetBackdrop(FLAT)
+    VCA.SkinButton(b, 0.3, 0.3, 0.3, {boost = 2})
     function b.Paint()
         local a = Accent()
-        b:SetBackdropColor(a[1] * 0.3, a[2] * 0.3, a[3] * 0.3, 1)
-        b:SetBackdropBorderColor(a[1] * 0.7, a[2] * 0.7, a[3] * 0.7, 1)
+        b:SetSkinColor(a[1] * 0.3, a[2] * 0.3, a[3] * 0.3, 1)
     end
     b.Paint()
     buttons[#buttons + 1] = b
     local fs = b:CreateFontString(nil, "OVERLAY", "VCAFontHighlight")
     fs:SetPoint("CENTER")
     fs:SetText(text)
-    b:SetScript("OnEnter", function(self)
-        local a = Accent()
-        self:SetBackdropColor(a[1] * 0.42, a[2] * 0.42, a[3] * 0.42, 1)
-    end)
-    b:SetScript("OnLeave", function(self)
-        self.Paint()
-    end)
     b:SetScript("OnClick", onClick)
     return b
 end
@@ -209,15 +201,9 @@ local function ThemeSelector(parent, key, withCurrent, afterChange)
     for _, k in ipairs(VCA.THEME_ORDER) do
         keys[#keys + 1] = k
     end
-    -- Arrows step one theme at a time; the middle button shows the theme (swatch, name and a "v")
-    -- and opens the whole list under it.
-    local prev = Button(box, "<", 24, nil)
-    prev:SetPoint("LEFT", box, "LEFT", 0, 0)
-    local nxt = Button(box, ">", 24, nil)
-    nxt:SetPoint("RIGHT", box, "RIGHT", 0, 0)
-    local mid = Button(box, "", 240, nil)
-    mid:SetPoint("TOPLEFT", prev, "TOPRIGHT", -1, 0)
-    mid:SetPoint("BOTTOMRIGHT", nxt, "BOTTOMLEFT", 1, 0)
+    -- One button that shows the theme (swatch, name and a "v") and opens the whole list under it.
+    local mid = Button(box, "", 286, nil)
+    mid:SetAllPoints(box)
     local swatch = mid:CreateTexture(nil, "OVERLAY")
     swatch:SetSize(14, 14)
     swatch:SetPoint("LEFT", mid, "LEFT", 8, 0)
@@ -236,25 +222,6 @@ local function ThemeSelector(parent, key, withCurrent, afterChange)
         local a = ok and palette and palette.accent or {0.5, 0.5, 0.5}
         swatch:SetColorTexture(a[1], a[2], a[3], 1)
     end
-    local function Step(delta)
-        local at = 1
-        for i, k in ipairs(keys) do
-            if k == (GDB()[key] or keys[1]) then
-                at = i
-            end
-        end
-        GDB()[key] = keys[(at - 1 + delta) % #keys + 1]
-        box.Update()
-        if afterChange then
-            afterChange()
-        end
-    end
-    prev:SetScript("OnClick", function()
-        Step(-1)
-    end)
-    nxt:SetScript("OnClick", function()
-        Step(1)
-    end)
     mid:SetScript("OnClick", function()
         local entries = {}
         for _, k in ipairs(keys) do
@@ -661,14 +628,9 @@ local function BuildPanes()
         -- Picking a layout only changes the sample; it is used by the real window once Save is pressed.
         local pending
         local save
-        -- Like the theme selectors: arrows step one layout at a time, the middle button opens the list.
-        local prev = Button(box, "<", 24, nil)
-        prev:SetPoint("LEFT", box, "LEFT", 0, 0)
-        local nxt = Button(box, ">", 24, nil)
-        nxt:SetPoint("LEFT", box, "LEFT", 220, 0)
-        local dd = Button(box, "", 196, nil)
-        dd:SetPoint("TOPLEFT", prev, "TOPRIGHT", -1, 0)
-        dd:SetPoint("BOTTOMRIGHT", nxt, "BOTTOMLEFT", 1, 0)
+        -- Like the theme selectors: one button that opens the list.
+        local dd = Button(box, "", 244, nil)
+        dd:SetPoint("LEFT", box, "LEFT", 0, 0)
         local name = dd:CreateFontString(nil, "OVERLAY", "VCAFontNormal")
         name:SetPoint("LEFT", dd, "LEFT", 10, 0)
         name:SetPoint("RIGHT", dd, "RIGHT", -20, 0)
@@ -690,15 +652,6 @@ local function BuildPanes()
             box.Update()
             BRC.RefreshPreview() -- an open sample changes to the new layout right away
         end
-        local function Step(delta)
-            Pick(((pending or BRC.GetLayoutID()) - 1 + delta) % BRC.LAYOUT_COUNT + 1)
-        end
-        prev:SetScript("OnClick", function()
-            Step(-1)
-        end)
-        nxt:SetScript("OnClick", function()
-            Step(1)
-        end)
         dd:SetScript("OnClick", function()
             local entries = {}
             for id = 1, BRC.LAYOUT_COUNT do
@@ -757,6 +710,96 @@ local function BuildPanes()
         save:SetPoint("LEFT", reset, "RIGHT", 10, 0)
         return box
     end, true)
+
+    local vault = NewPane(L["SETTINGS_TAB_VAULT"], L["SETTINGS_SUB_VAULT"])
+    local WV = VCA.WeeklyVault
+    SwitchRow(vault, "vaultEnabled", L["VAULT_ENABLE"], L["VAULT_ENABLE_TIP"], function()
+        if GDB().vaultEnabled == false and WeeklyRewardsFrame then
+            WeeklyRewardsFrame:SetAlpha(1)
+        end
+    end)
+    SwitchRow(vault, "vaultSound", L["VAULT_SOUND"], L["VAULT_SOUND_TIP"])
+    Row(vault, L["VAULT_SCALE"], L["VAULT_SCALE_TIP"], function(row)
+        local box = CreateFrame("Frame", nil, row)
+        box:SetSize(24 + 70 + 24, 24)
+        local less = Button(box, "-", 24, function()
+            GDB().vaultScale = math.max(60, WV.GetScale() - 10)
+            WV.Update()
+            box.Update()
+        end)
+        less:SetPoint("LEFT", box, "LEFT", 0, 0)
+        local more = Button(box, "+", 24, function()
+            GDB().vaultScale = math.min(140, WV.GetScale() + 10)
+            WV.Update()
+            box.Update()
+        end)
+        more:SetPoint("RIGHT", box, "RIGHT", 0, 0)
+        local value = box:CreateFontString(nil, "OVERLAY", "VCAFontNormal")
+        value:SetPoint("CENTER", box, "CENTER", 0, 0)
+        function box.Update()
+            value:SetText("|cffffffff" .. WV.GetScale() .. "%|r")
+        end
+        widgets[#widgets + 1] = box
+        return box
+    end)
+    Row(vault, L["VAULT_COLOR"], L["VAULT_COLOR_TIP"], function(row)
+        local box = CreateFrame("Frame", nil, row)
+        box:SetSize(220, 24)
+        local dd = Button(box, "", 220, nil)
+        dd:SetAllPoints(box)
+        local name = dd:CreateFontString(nil, "OVERLAY", "VCAFontNormal")
+        name:SetPoint("LEFT", dd, "LEFT", 10, 0)
+        name:SetPoint("RIGHT", dd, "RIGHT", -20, 0)
+        name:SetJustifyH("LEFT")
+        local caret = dd:CreateFontString(nil, "OVERLAY", "VCAFontNormalSmall")
+        caret:SetPoint("RIGHT", dd, "RIGHT", -7, 0)
+        caret:SetText("v")
+        local labels = {
+            spec = L["VAULT_COLOR_SPEC"],
+            class = L["VAULT_COLOR_CLASS"],
+            default = L["VAULT_COLOR_DEFAULT"]
+        }
+        function box.Update()
+            name:SetText("|cffffffff" .. labels[GDB().vaultColor or "spec"] .. "|r")
+        end
+        dd:SetScript("OnClick", function()
+            local entries = {}
+            for i, key in ipairs({"spec", "class", "default"}) do
+                entries[i] = {key = key, label = labels[key]}
+            end
+            OpenChoiceList(dd, entries, GDB().vaultColor or "spec", function(key)
+                GDB().vaultColor = key
+                box.Update()
+                WV.Update()
+            end, 220)
+        end)
+        widgets[#widgets + 1] = box
+        return box
+    end)
+    Row(vault, L["OPTIONS_PREVIEW_REMINDER"], "", function(row)
+        local box = CreateFrame("Frame", nil, row)
+        box:SetSize(120 + 10 + 150, 24)
+        local preview = Button(box, L["OPTIONS_PREVIEW_REMINDER"], 120, function()
+            if WV.IsPreview() then
+                WV.HidePreview()
+            else
+                WV.ShowPreview()
+            end
+        end)
+        preview:SetPoint("LEFT", box, "LEFT", 0, 0)
+        local pendingBtn = Button(box, L["VAULT_PREVIEW_PENDING"], 150, function()
+            WV.ShowPreview(true)
+        end)
+        pendingBtn:SetPoint("LEFT", preview, "RIGHT", 10, 0)
+        return box
+    end)
+    Row(vault, L["VAULT_POSITION"], L["VAULT_POSITION_TIP"], function(row)
+        local box = CreateFrame("Frame", nil, row)
+        box:SetSize(190, 24)
+        local reset = Button(box, L["VAULT_RESET_POS"], 190, WV.ResetPosition)
+        reset:SetPoint("LEFT", box, "LEFT", 0, 0)
+        return box
+    end)
 
     local tools = NewPane(L["SETTINGS_TAB_TOOLS"], L["SETTINGS_SUB_TOOLS"])
     for i, tool in ipairs(TOOLS) do
@@ -855,15 +898,17 @@ local function BuildPanes()
     FinishPane(general)
     FinishPane(reminder)
     FinishPane(roll)
+    FinishPane(vault)
     FinishPane(tools, 250)
     FinishPane(ver)
-    return {general, reminder, roll, tools, ver}
+    return {general, reminder, roll, vault, tools, ver}
 end
 
 local TAB_ICONS = {
     "Interface\\Icons\\INV_Misc_Gear_01",
     "Interface\\Icons\\INV_Misc_Bell_01",
     "Interface\\Icons\\INV_Misc_Dice_02",
+    "vault",
     "Interface\\Icons\\INV_Misc_Book_09",
     "Interface\\Icons\\INV_Scroll_03"
 }
@@ -936,7 +981,7 @@ local function Build()
 
     panes = BuildPanes()
     local names = {L["SETTINGS_TAB_GENERAL"], L["SETTINGS_TAB_REMINDER"], L["SETTINGS_TAB_ROLL"],
-                   L["SETTINGS_TAB_TOOLS"], L["SETTINGS_TAB_VERSION"]}
+                   L["SETTINGS_TAB_VAULT"], L["SETTINGS_TAB_TOOLS"], L["SETTINGS_TAB_VERSION"]}
     for i, name in ipairs(names) do
         local tab = CreateFrame("Button", nil, frame)
         tab:SetSize(NAV_W - 1, 38)
@@ -950,8 +995,15 @@ local function Build()
         local ico = tab:CreateTexture(nil, "ARTWORK")
         ico:SetSize(22, 22)
         ico:SetPoint("LEFT", 14, 0)
-        ico:SetTexture(TAB_ICONS[i])
-        ico:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        if TAB_ICONS[i] == "vault" and VCA.WeeklyVault then
+            -- the emblem of the Great Vault, drawn from the game's own art (sharp at this size)
+            ico:Hide()
+            local emblem = VCA.WeeklyVault.CreateEmblem(tab, 34)
+            emblem:SetPoint("CENTER", ico, "CENTER", 0, 0)
+        else
+            ico:SetTexture(TAB_ICONS[i] == "vault" and "Interface\\Icons\\INV_Misc_Treasurechest04b" or TAB_ICONS[i])
+            ico:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        end
         local fs = tab:CreateFontString(nil, "OVERLAY", "VCAFontNormal")
         fs:SetPoint("LEFT", ico, "RIGHT", 10, 0)
         -- Never wider than the tab: a long name is cut with "..." instead of running into the page.
@@ -1021,7 +1073,7 @@ local function SetEscapeCloses(on)
     end
 end
 
--- index (optional): 1 General, 2 Reminder, 3 Bonus roll, 4 Tools
+-- index (optional): 1 General, 2 Reminder, 3 Bonus roll, 4 Great Vault, 5 Tools
 function SW.Open(index)
     if not built then
         Build()

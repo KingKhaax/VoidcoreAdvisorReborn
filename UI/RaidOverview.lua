@@ -101,6 +101,7 @@ local raidScanBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
 raidScanBtn:SetSize(170, 22)
 raidScanBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -34, -12)
 raidScanBtn:SetText(L["SCAN_BTN"])
+VCA.SkinTemplateButton(raidScanBtn, "green")
 
 local function UpdateRaidScanButton()
     if VCA.VoidcacheScan.IsRaidRunning() then

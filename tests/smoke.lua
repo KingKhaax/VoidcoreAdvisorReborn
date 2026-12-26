@@ -406,7 +406,25 @@ do
 end
 
 check("Settings window has the version tab", function()
-    VCA.SettingsWindow.Open(5)
+    VCA.SettingsWindow.Open(6)
+    VCA.SettingsWindow.Hide()
+end)
+
+check("Great Vault window: spec colors, preview and settings tab", function()
+    local WV = VCA.WeeklyVault
+    assert(WV.SPEC_COLORS[250] and WV.SPEC_COLORS[73])
+    _G.VoidcoreAdvisorDB.vaultColor = "default"
+    local c = WV.Accent()
+    assert(c[1] > 0.8 and c[3] < 0.3)
+    _G.VoidcoreAdvisorDB.vaultColor = "spec"
+    assert(WV.GetScale() == 100)
+    _G.VoidcoreAdvisorDB.vaultScale = 500
+    assert(WV.GetScale() == 140)
+    _G.VoidcoreAdvisorDB.vaultScale = nil
+    assert(WV.IsEnabled() == true)
+    WV.ShowPreview()
+    WV.HidePreview()
+    VCA.SettingsWindow.Open(4)
     VCA.SettingsWindow.Hide()
 end)
 

@@ -149,6 +149,7 @@ local scanBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
 scanBtn:SetSize(130, 22)
 scanBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -38, -30)
 scanBtn:SetText(VCA.L["SCAN_BTN"])
+VCA.SkinTemplateButton(scanBtn, "green")
 
 local function UpdateScanButton()
     local L = VCA.L

@@ -292,6 +292,7 @@ local yesBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
 yesBtn:SetSize(160, 28)
 yesBtn:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 30, 18)
 yesBtn:SetText(L["REMINDER_YES"])
+VCA.SkinTemplateButton(yesBtn, "green")
 
 yesBtn:SetScript("OnClick", function()
     if pendingSpecID then
@@ -304,6 +305,7 @@ local noBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
 noBtn:SetSize(160, 28)
 noBtn:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -30, 18)
 noBtn:SetText(L["REMINDER_NO"])
+VCA.SkinTemplateButton(noBtn, "red")
 
 noBtn:SetScript("OnClick", function()
     frame:Hide()
@@ -592,6 +594,7 @@ local wf_closeBtn = CreateFrame("Button", nil, warnFrame, "UIPanelButtonTemplate
 wf_closeBtn:SetSize(160, 28)
 wf_closeBtn:SetPoint("BOTTOM", warnFrame, "BOTTOM", 0, 18)
 wf_closeBtn:SetText(L["WARNING_CLOSE"])
+VCA.SkinTemplateButton(wf_closeBtn, nil)
 wf_closeBtn:SetScript("OnClick", function()
     warnFrame:Hide()
 end)

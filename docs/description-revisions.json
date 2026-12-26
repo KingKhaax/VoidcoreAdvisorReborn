@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-26",
+    "version": "2.13.0",
+    "notes": [
+      "Nuevo: sección «Great Vault» con la ventana nueva del Gran Cofre, el aviso de cofres pendientes y la pestaña de ajustes; capturas nuevas.",
+      "Nuevo: viñeta sobre el nuevo aspecto de los botones y el texto que siempre cabe.",
+      "Imágenes: sustituidas todas las de ajustes y paneles (v3) por las nuevas (v4); siguen viejas la ventana de tirada y el aviso de especialización."
+    ]
+  },
+  {
     "date": "2026-12-01",
     "version": "2.12.0",
     "notes": [
