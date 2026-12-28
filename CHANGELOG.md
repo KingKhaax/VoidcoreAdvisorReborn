@@ -1,3 +1,10 @@
+Version: 2.13.1
+2026/12/28 Released
+
+🛠️ Fix
+- [Tooltips] The main stat of an item is now right for your specialization everywhere the addon shows an item (loot panel, dungeon overview, roll window, reports, missing items, raid slots, Voidcache, Great Vault). It is lit in white, the other main stats are greyed and placed after the secondary stats, in the same order as the game's own tooltip. Before, it could be grey for your own stat when the Adventure Guide filter was set to another specialization. It follows your current specialization, so classes that use two main stats (Monk, Paladin, Druid, Shaman...) are covered.
+
+---
 Version: 2.13.0
 2026/12/26 Released
 

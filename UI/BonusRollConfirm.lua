@@ -344,6 +344,7 @@ winIconBtn:SetScript("OnEnter", function(self)
             -- Preview mode or no prompt data: fall back to plain hyperlink.
             GameTooltip:SetHyperlink(cachedItemLink or ("item:" .. cachedDisplayItemID))
         end
+        VCA.FixPrimaryStatColors(GameTooltip)
         GameTooltip:Show()
         return
     end

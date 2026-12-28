@@ -682,6 +682,7 @@ local function ShowVoidcacheTooltip(owner)
             GameTooltip:SetItemByID(_currentVoidcacheID)
         end
     end
+    VCA.FixPrimaryStatColors(GameTooltip)
     GameTooltip:Show()
 end
 
@@ -1199,7 +1200,7 @@ local function GetOrCreateItemRow(pool, parent)
     -- Tooltip on icon hover only
     iconButton:SetScript("OnEnter", function(self)
         local rf = self:GetParent()
-        local link = rf.itemLink
+        local link = VCA.LinkForCurrentSpec(rf.itemLink)
         local id = rf.itemID
         if not (link or id) then
             return
@@ -1220,6 +1221,7 @@ local function GetOrCreateItemRow(pool, parent)
                 local ok = pcall(GameTooltip.SetHyperlink, GameTooltip, modified)
                 if ok and GameTooltip:NumLines() and GameTooltip:NumLines() > 0 then
                     AppendObtainedSpecLines(rf)
+                    VCA.FixPrimaryStatColors(GameTooltip)
                     GameTooltip:Show()
                     return
                 end
@@ -1234,6 +1236,7 @@ local function GetOrCreateItemRow(pool, parent)
             GameTooltip:SetItemByID(id)
         end
         AppendObtainedSpecLines(rf)
+        VCA.FixPrimaryStatColors(GameTooltip)
         GameTooltip:Show()
     end)
     iconButton:SetScript("OnLeave", function()

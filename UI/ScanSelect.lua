@@ -112,6 +112,7 @@ local function GetRow(i)
         if self.itemID then
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetItemByID(self.itemID)
+            VCA.FixPrimaryStatColors(GameTooltip)
             GameTooltip:Show()
         end
     end)

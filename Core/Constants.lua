@@ -3,7 +3,7 @@
 local addonName, VCA = ...
 
 VCA.ADDON_NAME = addonName
-VCA.VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata("VoidcoreAdvisorReborn", "Version")) or "2.13.0"
+VCA.VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata("VoidcoreAdvisorReborn", "Version")) or "2.13.1"
 VCA.SCHEMA_VERSION = 2
 VCA.CHAR_DB_NAME = "VoidcoreAdvisorCharDB"
 VCA.GLOBAL_DB_NAME = "VoidcoreAdvisorDB"
@@ -52,6 +52,82 @@ VCA.MythicPlusEJDifficulty = VCA.Difficulty.DUNGEON_MYTHIC
 -- item level for Nebulous Voidcore rewards from M+ dungeons.
 VCA.MythicPlusBonusIDs = {13440, 6652, 12699} -- shared M+ base bonus IDs
 VCA.VoidcoreTrackBonusID = 12849 -- Myth 1/6 track
+
+-- A link taken from the Encounter Journal carries the specialization of its loot filter, and the
+-- game draws the main stat in grey unless it is that specialization's stat. Putting your own
+-- specialization there lights up the stat you use (strength, agility or intellect).
+function VCA.LinkForCurrentSpec(link)
+    local index = GetSpecialization and GetSpecialization()
+    local specID = index and GetSpecializationInfo(index)
+    if not (link and specID) then
+        return link
+    end
+    return (link:gsub("item:[%-%d:]+", function(str)
+        local fields = {}
+        for field in (str .. ":"):gmatch("([^:]*):") do
+            fields[#fields + 1] = field
+        end
+        while #fields < 11 do
+            fields[#fields + 1] = ""
+        end
+        fields[11] = tostring(specID)
+        return table.concat(fields, ":")
+    end, 1))
+end
+
+-- Colours the primary-stat lines of a shown item tooltip: white for the stat the current specialization
+-- uses, grey for the others (the game greys them by the spec carried in the link, which Journal links get wrong).
+function VCA.FixPrimaryStatColors(tooltip)
+    local index = GetSpecialization and GetSpecialization()
+    local primary = index and select(6, GetSpecializationInfo(index))
+    local name = tooltip and tooltip:GetName()
+    if not (primary and name) then
+        return
+    end
+    local stats = {
+        [1] = ITEM_MOD_STRENGTH_SHORT,
+        [2] = ITEM_MOD_AGILITY_SHORT,
+        [4] = ITEM_MOD_INTELLECT_SHORT,
+    }
+    -- First run of stat lines ("+123 stat"), in the game's own order: stamina, your primary, the
+    -- secondaries, then the greyed primaries last.
+    local lines, first = {}, nil
+    for i = 2, tooltip:NumLines() do
+        local fs = _G[name .. "TextLeft" .. i]
+        local text = fs and fs:GetText()
+        local plain = text and text:gsub("|c%x%x%x%x%x%x%x%x", "")
+        if plain and plain:find("^%s*%+%d") then
+            first = first or i
+            local r, g, b = fs:GetTextColor()
+            local lower, rank, kind = plain:lower(), 3, nil
+            if ITEM_MOD_STAMINA_SHORT and lower:find(ITEM_MOD_STAMINA_SHORT:lower(), 1, true) then
+                rank = 1
+            end
+            for id, label in pairs(stats) do
+                if label and lower:find(label:lower(), 1, true) then
+                    kind = id
+                    rank = id == primary and 2 or 4
+                    r, g, b = id == primary and 1 or 0.5, id == primary and 1 or 0.5, id == primary and 1 or 0.5
+                end
+            end
+            lines[#lines + 1] = {text = text, r = r, g = g, b = b, rank = rank, order = #lines, kind = kind}
+        elseif first then
+            break
+        end
+    end
+    table.sort(lines, function(x, y)
+        if x.rank ~= y.rank then
+            return x.rank < y.rank
+        end
+        return x.order < y.order
+    end)
+    for n, line in ipairs(lines) do
+        local fs = _G[name .. "TextLeft" .. (first + n - 1)]
+        fs:SetText(line.text)
+        fs:SetTextColor(line.r, line.g, line.b)
+    end
+end
+
 
 -- ── Context of the Voidcache tooltip call ──────────────────────────────────────
 -- C_TooltipInfo.GetItemByID(id, nil, context[, keystoneLevel]) builds the tooltip the scan reads. The

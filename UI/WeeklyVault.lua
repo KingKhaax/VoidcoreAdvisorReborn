@@ -713,6 +713,7 @@ local function ShowIconTooltip(owner, data)
         GameTooltip:Hide()
         return
     end
+    VCA.FixPrimaryStatColors(GameTooltip)
     GameTooltip:Show()
     if (data.link or data.itemID) and GameTooltip_ShowCompareItem
         and (IsModifiedClick("COMPAREITEMS") or (C_CVar and C_CVar.GetCVarBool("alwaysCompareItems"))) then

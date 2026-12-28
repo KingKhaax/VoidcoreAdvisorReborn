@@ -849,7 +849,7 @@ local function OpenSlotPicker(slotKey, anchorBtn)
         end)
         row.iconButton:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            local link = BuildMyth1ItemLink(capturedItem)
+            local link = VCA.LinkForCurrentSpec(BuildMyth1ItemLink(capturedItem))
             local shown = false
             if link then
                 local ok = pcall(GameTooltip.SetHyperlink, GameTooltip, link)
@@ -858,8 +858,9 @@ local function OpenSlotPicker(slotKey, anchorBtn)
                 end
             end
             if not shown then
-                GameTooltip:SetHyperlink("item:" .. capturedItem)
+                GameTooltip:SetHyperlink(VCA.LinkForCurrentSpec("item:" .. capturedItem))
             end
+            VCA.FixPrimaryStatColors(GameTooltip)
             GameTooltip:Show()
         end)
         row.iconButton:SetScript("OnLeave", function()
