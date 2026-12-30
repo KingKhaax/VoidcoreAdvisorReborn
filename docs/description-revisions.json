@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-30",
+    "version": "2.13.2",
+    "notes": [
+      "Nuevo: sección Great Vault ampliada: confirmación propia movible con recompensas extra, historial por personaje y temporada, aviso configurable, estilo de barras y botones.",
+      "Imágenes nuevas (v5): ventana del cofre, confirmación y historial. La captura del cofre es anterior al botón Historial; falta una con él visible."
+    ]
+  },
+  {
     "date": "2026-12-26",
     "version": "2.13.0",
     "notes": [

@@ -1,3 +1,39 @@
+Version: 2.13.2
+2026/12/30 Released
+
+🔮 New
+- [Great Vault] A scroll icon next to the title of the Great Vault window opens a list of the item level of every PvE reward by difficulty, with the upgrade track and step: Mythic 0 and Mythic+ keys 2 to 10 (end-of-run chest and weekly vault), raids (lowest and highest piece a boss can drop on each difficulty, the last two Mythic bosses and the weekly vault), Delves tiers 1 to 8, Prey, and a note about world content and the Labyrinth of Kindo'jan.
+- [Great Vault] The item level of a reward now shows its upgrade step beside it, like 318 (1/6), and is painted in the colour of its upgrade track.
+- [Settings] A new row in the Great Vault tab lets you pick the colour of each upgrade track (Adventurer, Veteran, Champion, Hero, Myth) with the game colour picker, and reset them. It applies to both Great Vault windows.
+- [Great Vault] Each time you open the Great Vault with the rewards of the weekly reset waiting (Wednesday, Tuesday in America) it plays a quick opening animation: the window grows and fades in, the chest pops and the slots appear one by one.
+- [Great Vault] A chest waiting from last week no longer says "Mythic 0" or "Tier 0" under each reward: the level is worked out from the item level, so you see the Mythic+ key (or range of keys), the Delves tier or the raid difficulty it came from.
+- [Great Vault] Choosing a reward now asks "Are you sure?" first, because the Great Vault only lets you pick one. You can turn it off in the Great Vault tab of the settings.
+- [Settings] New "Only my notice" switch in the Great Vault tab (on by default): after you accept the addon's confirmation it claims the reward itself, so the game's own "You will not be able to change the reward" notice does not show a second time.
+- [Great Vault] The confirmation now lists the other rewards that come with the piece (for example the Mythic keystone) under "You will also receive", with their tooltip on hover, like the game's own notice.
+- [Great Vault] The confirmation is now a window of the addon's own (not the game's popup), so it always fits its content: message, chosen piece, the red warning when it is lower than yours, the extra rewards that come with it (with tooltip) and the Yes / No buttons. While it is open the chosen reward cannot be changed.
+- [Great Vault] The confirmation window can be dragged and remembers where you leave it. Its two buttons are now equal and flush with the margins.
+- [Settings] The Great Vault tab has a "Move notice" button (opens a sample of the confirmation to drag) and a reset button for its position.
+- [Settings] New "Bar and button style" option in the General, Bonus Roll and Great Vault tabs (one choice for the whole addon): the addon's own look, the game's bar textures or any bar texture that other addons add through LibSharedMedia. Every entry of the list shows a sample, and it changes all the buttons and the timer bars right away.
+- [Great Vault] A "History" button next to "Only upgrades" opens a box over the window with every reward the character you are playing took from the Great Vault (date, piece or currency, only for the seasons you switch on: Season 2, Season 3...) with its icon and the exact tooltip of the item. The same list opens from the Great Vault tab of the settings.
+- [Great Vault] The confirmation warns in red when the chosen piece is lower than the one you wear.
+- [Great Vault] Pieces of a tier set show a small gold star badge on the bottom left corner of their item icon (hover it for "Tier piece"), instead of a text tag.
+- [Great Vault] Under "N missing for piece X" you see the best the row can give (for example up to 318 with Mythic +10).
+- [Great Vault] A new "Only upgrades" button next to the title fades the pieces that are not better than the one you wear.
+- [Great Vault] When you log in with a vault waiting to be chosen, a message in the chat and a banner (a chest icon with a soft pulsing ring, "Great Vault - Reward waiting to be chosen") remind you. The banner stays until you take a reward from the weekly vault.
+- [Settings] The reminder has its own row in the Great Vault tab with five options: until a reward is taken (default), only the first 3, 5 or 10 minutes of each session, or never. Anyone who had the reminder turned off keeps it off.
+- [Great Vault] The reminder banner is hidden inside instances (dungeons, raids, arenas, battlegrounds) and comes back in the open world while a reward is still waiting.
+- [Great Vault] The slot you pick is now marked with four gold corner brackets and a gold border, instead of a tick that repeated the green "unlocked" tick. The brackets slide in when you choose, and a light runs round the border while the slot stays chosen. The blue glow around the selected slot is gone; it only shows while hovering a slot that is not selected.
+- [Great Vault] The green tick now sits to the left of the level text, the item level difference ("+33 ilvl", "-6 ilvl", with "Best" on the best piece) sits at the bottom left, the tier set badge on the corner of the item icon, and a green line along the bottom shows the slot is unlocked.
+- [Great Vault] The claim button has two lines: "Select reward" and, under it, the icon, the name of the piece and its item level in brackets in the colour of its upgrade track. It is sized at once from its text, so long names never spill out of it.
+- [Great Vault] Slots can no longer overlap: the rewards-by-difficulty window measures its columns and sizes itself to fit, and the item level of the character sits aligned with the close button.
+
+💪 Improvement
+- [Settings] The settings window opens on the tab you left it on, also after a reload.
+- [Settings] The Great Vault icon of the settings menu is now the same size as the other five.
+- [Settings] The colour squares of the selectors and their lists have a thin black outline, so you can tell which colour each option is.
+- [Settings] The "Reset colors" button of the upgrade track colours was cut off in some languages; it now widens to fit its text.
+
+---
 Version: 2.13.1
 2026/12/28 Released
 

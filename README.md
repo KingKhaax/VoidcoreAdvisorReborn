@@ -77,6 +77,18 @@ The window displays the item icon (hoverable for a full tooltip), the item name,
 
 The overlay can be enabled or disabled on the Options page. The per-spec item count list can also be toggled independently.
 
+### <img src="docs/icons/inv_misc_bag_07.jpg" width="24" height="24" alt="" align="absmiddle"> Great Vault
+
+The weekly Great Vault opens in a cleaner window on top of Blizzard's. Claiming works exactly as before.
+
+- **Every reward at a glance:** icon, name by quality, item level with its upgrade step (`318 (1/6)`) painted in the color of its track, and how many item levels it adds over what you wear (`+36 ilvl`). The best upgrade is marked, tier set pieces carry a tag, and an **Only upgrades** button fades the pieces that are not better than yours.
+- **Where each reward came from:** under every piece you see the Mythic+ key (or range of keys), the Delves tier or the raid difficulty it was earned at, even for a chest waiting from last week.
+- **Rewards by difficulty:** the scroll icon next to the title opens a table with the item level of every Mythic+ key, raid difficulty (lowest and highest drop), Delves tier and Prey difficulty, for the end-of-run chest and the weekly vault.
+- **Safer choice:** choosing a reward asks "Are you sure?" with a short countdown, and warns when the piece is lower than the one you wear.
+- **Extras:** an opening animation when the weekly reward is waiting, a reminder when you log in with an unchosen vault, and the color of each upgrade track is yours to change.
+
+All of it can be switched on or off in the Great Vault tab of the settings.
+
 ### <img src="docs/icons/inv_misc_gem_amethyst_02.jpg" width="24" height="24" alt="" align="absmiddle"> Loot Pool Accuracy
 
 - Loot pool reads are now performed exclusively under a verified `WithEJState` filter. Results are only cached when the filter application succeeds, preventing inflated or unfiltered pools from being stored.

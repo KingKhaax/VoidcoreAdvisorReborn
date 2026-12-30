@@ -58,6 +58,15 @@ function VCA.SkinButton(btn, r, g, b, opts)
     local right = btn:CreateTexture(nil, "BACKGROUND")
     local tl = btn:CreateTexture(nil, "BACKGROUND")
     local br = btn:CreateTexture(nil, "BACKGROUND")
+    -- the chosen bar style (game or LibSharedMedia texture) paints over the gradient
+    local bar = btn:CreateTexture(nil, "ARTWORK")
+    bar:SetAllPoints(btn)
+    bar:Hide()
+    local edge = btn:CreateTexture(nil, "BACKGROUND", nil, -8)
+    edge:SetPoint("TOPLEFT", btn, "TOPLEFT", -1, 1)
+    edge:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", 1, -1)
+    edge:SetColorTexture(0, 0, 0, 0.9)
+    edge:Hide()
     for _, t in ipairs({mid, left, right}) do
         t:SetTexture(WHITE)
     end
@@ -104,7 +113,18 @@ function VCA.SkinButton(btn, r, g, b, opts)
         tl:SetVertexColor(c1[1], c1[2], c1[3], alpha)
         local c2 = At(1 - cut * 0.33 / h)
         br:SetVertexColor(c2[1], c2[2], c2[3], alpha)
+        local path = VCA.BarStyles and VCA.BarStyles.Current()
+        for _, t in ipairs({mid, left, right, tl, br}) do
+            t:SetShown(not path)
+        end
+        bar:SetShown(path and true or false)
+        edge:SetShown(path and true or false)
+        if path then
+            bar:SetTexture(path)
+            bar:SetVertexColor(Clamp(cr * 1.3 + 0.03), Clamp(cg * 1.3 + 0.03), Clamp(cb * 1.3 + 0.03), alpha)
+        end
     end
+    VCA.BarStyles.RegisterButton(btn, Redraw)
 
     function btn:SetSkinColor(nr, ng, nb, na)
         color[1], color[2], color[3] = nr, ng, nb

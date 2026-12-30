@@ -246,6 +246,7 @@ local timerBar = CreateFrame("StatusBar", nil, frame)
 timerBar:SetPoint("TOPLEFT", timerBg, "TOPLEFT", 0, 0)
 timerBar:SetPoint("BOTTOMRIGHT", timerBg, "BOTTOMRIGHT", 0, 0)
 timerBar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+VCA.BarStyles.Track(timerBar)
 local PREVIEW_SECONDS = 174
 timerBar:SetMinMaxValues(0, PREVIEW_SECONDS)
 timerBar:SetValue(PREVIEW_SECONDS * 0.62)

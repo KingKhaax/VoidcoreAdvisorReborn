@@ -6,5 +6,17 @@
   "journal-panel-v3.png": {
     "status": "ok",
     "note": "El panel ahora lleva la chincheta junto a la X; sirve hasta que haya una captura nueva."
+  },
+  "great-vault-v5.png": {
+    "status": "ok",
+    "note": "Captura de la 2.13.2; no muestra aún el botón Historial."
+  },
+  "vault-confirm-v5.png": {
+    "status": "ok",
+    "note": "Confirmación y ajustes del Gran Cofre (2.13.2)."
+  },
+  "vault-history-v5.png": {
+    "status": "ok",
+    "note": "Historial con filtros de temporada (2.13.2)."
   }
 }
