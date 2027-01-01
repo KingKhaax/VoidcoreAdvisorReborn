@@ -541,10 +541,13 @@ local function GameModel()
     model.canClaim = C_WeeklyRewards.CanClaimRewards()
     model.readOnly = W.IsReadOnly and W:IsReadOnly()
     model.hasAvailable = C_WeeklyRewards.HasAvailableRewards()
+    -- Rewards generated in an earlier week (not claimed back then): the game says so on its own frame.
+    model.old = model.hasAvailable and C_WeeklyRewards.AreRewardsForCurrentRewardPeriod and
+        C_WeeklyRewards.AreRewardsForCurrentRewardPeriod() == false or false
     return model
 end
 
-local SAMPLE_SELECTED, SAMPLE_PENDING, SAMPLE_ITEMS
+local SAMPLE_SELECTED, SAMPLE_PENDING, SAMPLE_OLD, SAMPLE_ITEMS
 
 -- Preview of an opened vault: random pieces that make sense for each row. Raid piece from the
 -- season's raid loot, dungeon pieces from the season's dungeon loot (both for your loot
@@ -571,6 +574,27 @@ local function GearIDs(ids, taken)
         end
     end
     return out
+end
+
+-- Texts of the preview in the game language: the level names come from the game's own strings and
+-- the track names from the addon's translations.
+local TRACK_KEYS = {Adventurer = "ADV", Veteran = "VET", Champion = "CHA", Hero = "HERO", Myth = "MYTH"}
+local function LocalTrack(text)
+    return text and (text:gsub("^(%a+)", function(word)
+        local key = TRACK_KEYS[word]
+        return key and L["VAULT_LEVELS_TRACK_" .. key] or word
+    end))
+end
+local function LocalLevel(text)
+    local kind, n = text:match("^(%a+)%s*(%d*)$")
+    if kind == "Heroic" then
+        return WEEKLY_REWARDS_HEROIC or text
+    elseif kind == "Mythic" and n ~= "" then
+        return string.format(WEEKLY_REWARDS_MYTHIC or "Mythic %d", tonumber(n))
+    elseif kind == "Tier" and n ~= "" then
+        return string.format(GREAT_VAULT_WORLD_TIER or "Tier %d", tonumber(n))
+    end
+    return text
 end
 
 local function PickSampleItems()
@@ -616,7 +640,7 @@ local function PickSampleItems()
     end
     local function item(id, small, track, bonus, color)
         taken[id] = true
-        return {link = link(id, bonus), small = small, track = track, trackColor = color}
+        return {link = link(id, bonus), small = LocalLevel(small), track = LocalTrack(track), trackColor = color}
     end
     local k10, k7 = VCA.MythicPlusVaultRewards[10], VCA.MythicPlusVaultRewards[7]
     local out = {item(RandomOf(raidIDs), "Heroic", "Hero 2/6", 12842, "a335ee")}
@@ -659,7 +683,7 @@ end)
 local function SampleModel()
     local locked = LOCKED or "Locked"
     local function open(big, small, track, color)
-        return {state = "open", big = tostring(big), small = small, canPick = true, track = track, trackColor = color}
+        return {state = "open", big = tostring(big), small = LocalLevel(small), canPick = true, track = LocalTrack(track), trackColor = color}
     end
     local function lock(small, need)
         return {state = "locked", big = locked, small = small, need = need}
@@ -668,7 +692,7 @@ local function SampleModel()
     local model = {
         rows = {
             {name = RAIDS or "Raids", sub = L["VAULT_SUB_RAID"], progress = 0, cap = 6, slots = {lock("0/2"), lock("0/4"), lock("0/6")}},
-            {name = DUNGEONS or "Dungeons", sub = L["VAULT_SUB_DUNGEONS"], progress = 11, cap = 8, slots = {open(318, "Mythic 10", "Heroic 2/6", "a335ee"), open(315, "Mythic 7", "Champion 4/6", "0070dd"), lock("7/8", 1)}},
+            {name = DUNGEONS or "Dungeons", sub = L["VAULT_SUB_DUNGEONS"], progress = 11, cap = 8, slots = {open(318, "Mythic 10", "Hero 2/6", "a335ee"), open(315, "Mythic 7", "Champion 4/6", "0070dd"), lock("7/8", 1)}},
             {name = WORLD or "World", sub = L["VAULT_SUB_WORLD"], progress = 5, cap = 8, slots = {open(305, "Tier 8", "Veteran 6/6", "1eff00"), open(305, "Tier 8", "Champion 1/6", "0070dd"), open(305, "Tier 8", "Myth 1/6", "ff8000")}}
         },
         vouchers = {{
@@ -681,6 +705,7 @@ local function SampleModel()
         canClaim = not SAMPLE_PENDING,
         readOnly = SAMPLE_PENDING and true or false,
         hasAvailable = SAMPLE_PENDING and true or false,
+        old = SAMPLE_OLD and true or false,
         sample = true
     }
     if SAMPLE_ITEMS then
@@ -1207,7 +1232,7 @@ function WV.PaintSlot(b)
             if not name and C_Item.RequestLoadItemDataByID then
                 C_Item.RequestLoadItemDataByID(d.link)
             end
-            b.name:SetText((qc and qc.hex or "|cffffffff") .. (name or "…") .. "|r")
+            b.name:SetText((qc and qc.hex or "|cffffffff") .. (name or "…") .. "|r" .. VCA.SlotSuffix(d.link))
             b.big:SetText("")
             b.track:SetText(Hex(p.dim) .. "ilvl:|r " .. (tcol and ("|cff" .. tcol) or Hex(p.text)) .. (d.big or "") .. "|r" .. (d.track and ("   |cff" .. (tcol or "ffffff") .. d.track .. "|r") or ""))
             local c = qc or {r = 1, g = 1, b = 1}
@@ -1308,7 +1333,7 @@ local function ClaimText(model)
                 local name = C_Item.GetItemInfo(sl.link)
                 local icon = select(5, C_Item.GetItemInfoInstant(sl.link))
                 local col = sl.trackColor and WV.Recolor(sl.trackColor) or "ffd24a"
-                return "|cffcfe3f5" .. text .. "|r\n|T" .. (icon or 134400) .. ":16|t |cffffffff" .. (name or "") .. "|r"
+                return "|cffcfe3f5" .. text .. "|r\n|T" .. (icon or 134400) .. ":16|t |cffffffff" .. (name or "") .. "|r" .. VCA.SlotSuffix(sl.link)
                     .. (sl.ilvl and (" |cff" .. col .. "(" .. sl.ilvl .. ")|r") or "")
             end
         end
@@ -1345,11 +1370,13 @@ local function DoUpdate()
     local showButton = model.sample or (model.canClaim and not model.readOnly)
     local footerH = (showButton and 38 or 22) + 22
     local vcBlock = hasVouchers and (20 + 64 + 12) or 0
-    local avail = H - 96 - footerH - vcBlock - 10
+    local noteH = model.old and 26 or 0
+    local avail = H - 96 - footerH - vcBlock - 10 - noteH
     local ROW_H = math.min(150, avail / nRows)
     local SLOT_H = ROW_H - 16
     local slotW = (WIDTH - 24 - LABEL_W - 24 - 24) / 3
-    local y = -96 - math.floor(math.max(0, avail - nRows * ROW_H) / 2)
+    win.oldNote:SetShown(model.old and true or false)
+    local y = -96 - noteH - math.floor(math.max(0, avail - nRows * ROW_H) / 2)
     for i, ui in ipairs(rowsUI) do
         local row = model.rows[i]
         ui.label:SetShown(row ~= nil)
@@ -1803,6 +1830,11 @@ local function Build()
     win.pending.text:SetSpacing(3)
     win.orLine = win:CreateTexture(nil, "BORDER")
     win.orText = win:CreateFontString(nil, "OVERLAY", "VCAFontHighlight")
+    win.oldNote = win:CreateFontString(nil, "OVERLAY", "VCAFontHighlight")
+    win.oldNote:SetPoint("TOP", win, "TOP", 0, -102)
+    win.oldNote:SetWidth(WIDTH - 48)
+    win.oldNote:SetText("|cffffb84d" .. L["VAULT_OLD_NOTE"] .. "|r")
+    win.oldNote:Hide()
     win.hint = win:CreateFontString(nil, "OVERLAY", "VCAFontHighlight")
 
     win.claim = CreateFrame("Button", nil, win)
@@ -2330,10 +2362,11 @@ function WV.ResetConfirmPos()
     WV.PlaceConfirm()
 end
 
-function WV.ShowPreview(pendingDemo)
+function WV.ShowPreview(pendingDemo, oldDemo)
     Build()
     SAMPLE_SELECTED = nil
     SAMPLE_PENDING = pendingDemo and true or false
+    SAMPLE_OLD = oldDemo and true or false
     SAMPLE_ITEMS = PickSampleItems()
     infoFrame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
     current = {sample = true}

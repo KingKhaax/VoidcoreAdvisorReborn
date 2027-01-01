@@ -1,3 +1,24 @@
+Version: 2.14.0
+2027/01/01 Released
+
+🔮 New
+- [Bonus roll] A "Roll history" button at the bottom left of the raid overview opens a window with every bonus roll of the character you are playing: the item's icon and exact tooltip, its item level in brackets after the name, the date and time, and the boss that gave it with the difficulty in brackets and in its colour (Mythic orange, Heroic purple, Normal blue, Raid Finder green). Mythic+ rolls show the dungeon and the key level, orange from +10 and purple below.
+- [Bonus roll] The history is per character, newest first, and scrolls with the mouse wheel. The tooltip only shows over the icon or the name of the item.
+- [Bonus roll] Season 2 and Season 3 buttons filter the list. The choice is saved with your account, so a season you leave off stays off after closing the window, reloading or restarting the game. Rolls made before the season was recorded count as Season 2; new ones are saved with the current season.
+- [Bonus roll] Your existing roll log is used, so the rolls you already made appear without starting from zero.
+- [Great Vault] When the rewards waiting are from an earlier week (not this one), the vault window now says so in an amber line under the title, like the game's own frame does. Requested on CurseForge.
+- [Great Vault] Every piece now shows its slot in brackets next to its name, with the game's own names (Trinket, Finger, Neck, Chest...): in the vault window, the claim button and confirmation, the reward history and the roll history.
+
+💪 Improvement
+- [Tooltips] The effect check now also catches passives and item traits without a trigger word (green lines that are not stats), not only "Equip:", "Use:" and "Chance on hit:".
+- [Tooltips] The check now compares with the item link the Encounter Journal gives, not only with the plain item, and tries each bonus ID that link carries until the missing effect comes back. The result is remembered per item and difficulty.
+- [Tooltips] Mythic+ item tooltips get the same effect check as raid ones.
+- [Boss in the history] Raid rolls that were saved without a boss now find it from the item: the boss of that raid and difficulty whose loot holds it.
+
+🛠️ Fix
+- [Great Vault] The preview window (/void vault) showed some texts in English whatever the game language ("Heroic", "Mythic 10", "Tier 8", "Hero 2/6"); it now uses the game's own level names and the addon's track translations. One sample reward was also labelled "Heroic 2/6" instead of "Hero 2/6".
+- [Tooltips] Weapons whose passive disappeared from the addon's tooltip, like Chained Goddess's Jawbone ("Poisoned" trait and its "Equip:" effect), show it again. /void tooltips now reports and fixes them (16 items found in a first check).
+
 Version: 2.13.2
 2026/12/30 Released
 

@@ -3,7 +3,7 @@
 local addonName, VCA = ...
 
 VCA.ADDON_NAME = addonName
-VCA.VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata("VoidcoreAdvisorReborn", "Version")) or "2.13.2"
+VCA.VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata("VoidcoreAdvisorReborn", "Version")) or "2.14.0"
 VCA.SCHEMA_VERSION = 2
 VCA.CHAR_DB_NAME = "VoidcoreAdvisorCharDB"
 VCA.GLOBAL_DB_NAME = "VoidcoreAdvisorDB"
@@ -56,6 +56,13 @@ VCA.VoidcoreTrackBonusID = 12849 -- Myth 1/6 track
 -- A link taken from the Encounter Journal carries the specialization of its loot filter, and the
 -- game draws the main stat in grey unless it is that specialization's stat. Putting your own
 -- specialization there lights up the stat you use (strength, agility or intellect).
+-- Slot of a piece in the game's own words ("Trinket", "Finger", "Chest"...), as " (slot)" in grey, or "".
+function VCA.SlotSuffix(link)
+    local loc = link and select(4, C_Item.GetItemInfoInstant(link))
+    local name = loc and loc ~= "" and _G[loc]
+    return type(name) == "string" and (" |cff9a9aa6(" .. name .. ")|r") or ""
+end
+
 function VCA.LinkForCurrentSpec(link)
     local index = GetSpecialization and GetSpecialization()
     local specID = index and GetSpecializationInfo(index)

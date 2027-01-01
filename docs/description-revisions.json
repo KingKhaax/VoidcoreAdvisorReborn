@@ -1,5 +1,14 @@
 [
   {
+    "date": "2027-01-01",
+    "version": "2.14.0",
+    "notes": [
+      "Nuevo: historial de rolls de banda (botón en el resumen), aviso de cofre de semana anterior y hueco de cada pieza entre paréntesis.",
+      "Mejora: pasivas de objetos que faltaban en los tooltips, en banda y en Mítica+.",
+      "Sin imágenes nuevas todavía: falta una captura del historial de rolls."
+    ]
+  },
+  {
     "date": "2026-12-30",
     "version": "2.13.2",
     "notes": [

@@ -394,6 +394,7 @@ function Data.LogBonusRoll(itemID, itemLink, specID, source)
     end)
     log[#log + 1] = {
         timestamp = time(),
+        season = VCA.WeeklyVault and VCA.WeeklyVault.SEASON or nil,
         itemID = itemID,
         itemLink = itemLink,
         itemLevel = VCA.Detection and VCA.Detection.GetItemLevel and VCA.Detection.GetItemLevel(itemLink) or nil,

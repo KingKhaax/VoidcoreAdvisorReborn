@@ -142,7 +142,7 @@ function Refresh()
                 local name, link = C_Item.GetItemInfo(e.link)
                 local quality = select(3, C_Item.GetItemInfo(e.link)) or 1
                 local _, _, _, hex = C_Item.GetItemQualityColor(quality)
-                r.name:SetText("|c" .. (hex or "ffffffff") .. (name or e.link) .. "|r")
+                r.name:SetText("|c" .. (hex or "ffffffff") .. (name or e.link) .. "|r" .. VCA.SlotSuffix(e.link))
                 local col = e.trackColor and VCA.WeeklyVault.Recolor(e.trackColor) or "ffffff"
                 r.info:SetText("|cff8d8d98" .. L["VAULT_HIST_PIECE"] .. "|r  |cff" .. col .. "ilvl " .. (e.ilvl or "?") ..
                     (e.track and ("  " .. e.track) or "") .. "|r")

@@ -844,6 +844,24 @@ local function EffectPrefixes()
     return prefixes
 end
 
+-- An effect line is a trigger line ("Equip:", "Use:", "Chance on hit:") or any other green line that
+-- is not a stat ("+123 ..."): item traits and passives have no trigger word but are green too.
+local function IsEffectLine(line, prefixes)
+    local text = type(line) == "table" and line.leftText
+    if type(text) ~= "string" then
+        return false
+    end
+    text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    for _, prefix in ipairs(prefixes) do
+        if text:sub(1, #prefix) == prefix then
+            return true
+        end
+    end
+    local c = line.leftColor
+    local r, g, b = c and (c.r or c[1]), c and (c.g or c[2]), c and (c.b or c[3])
+    return type(g) == "number" and g > 0.9 and (r or 1) < 0.3 and (b or 1) < 0.3 and not text:find("^%s*[%+%-]?%d")
+end
+
 -- Number of effect lines in tooltip data; nil while the data is not available yet.
 local function CountEffectLines(data)
     if type(data) ~= "table" or type(data.lines) ~= "table" then
@@ -852,16 +870,8 @@ local function CountEffectLines(data)
     local prefixes = EffectPrefixes()
     local count = 0
     for i = 1, #data.lines do
-        local line = data.lines[i]
-        local text = type(line) == "table" and line.leftText
-        if type(text) == "string" then
-            text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-            for _, prefix in ipairs(prefixes) do
-                if text:sub(1, #prefix) == prefix then
-                    count = count + 1
-                    break
-                end
-            end
+        if IsEffectLine(data.lines[i], prefixes) then
+            count = count + 1
         end
     end
     return count
@@ -878,8 +888,10 @@ local function TooltipEffectCount(getter, arg)
     return CountEffectLines(data)
 end
 
--- Does this item need the effect bonus on this difficulty?  nil = cannot tell yet.
-local function NeedsEffectBonus(itemID, difficultyID, linkWithout, linkWith)
+-- The bonus ID that brings the effect line back on this difficulty: false = none needed or found,
+-- nil = cannot tell yet.  Tries each candidate on the plain link and keeps the first that adds an
+-- effect line.  build(extra) makes the link (build(nil) is the plain one).
+local function EffectBonusFor(itemID, difficultyID, candidates, build, refLink)
     local key = itemID .. ":" .. difficultyID
     if effectFix[key] ~= nil then
         return effectFix[key]
@@ -888,21 +900,79 @@ local function NeedsEffectBonus(itemID, difficultyID, linkWithout, linkWith)
         return nil
     end
     local base = TooltipEffectCount(C_TooltipInfo.GetItemByID, itemID)
-    local plain = TooltipEffectCount(C_TooltipInfo.GetHyperlink, linkWithout)
+    local plain = TooltipEffectCount(C_TooltipInfo.GetHyperlink, build(nil))
     if not base or not plain then
         return nil
     end
-    local needs = false
-    if plain < base then
-        local withBonus = TooltipEffectCount(C_TooltipInfo.GetHyperlink, linkWith)
-        if not withBonus then
-            return nil
-        end
-        needs = withBonus > plain
+    -- The plain item can lack an effect that the real drop has (it comes with a bonus), so the
+    -- link the Journal gives for this item is the reference too.
+    local ref = refLink and TooltipEffectCount(C_TooltipInfo.GetHyperlink, refLink)
+    if ref and ref > base then
+        base = ref
     end
-    effectFix[key] = needs
-    return needs
+    local found = false
+    if plain < base then
+        for _, extra in ipairs(candidates) do
+            local withBonus = TooltipEffectCount(C_TooltipInfo.GetHyperlink, build(extra))
+            if not withBonus then
+                return nil
+            end
+            if withBonus > plain then
+                found = extra
+                break
+            end
+        end
+    end
+    effectFix[key] = found
+    return found
 end
+
+-- 13708 first, then every bonus the Journal link itself carries (the real drop's own effect bonus).
+local function EffectCandidates(itemLink, skip)
+    local list, seen = {EFFECT_BONUS}, {[EFFECT_BONUS] = true}
+    local fields = {}
+    for field in ((itemLink:match("item[%-?%d:]+") or "") .. ":"):gmatch("([^:]*):") do
+        fields[#fields + 1] = field
+    end
+    for i = 15, 14 + (tonumber(fields[14]) or 0) do
+        local id = fields[i]
+        if id and id ~= "" and not seen[id] and not (skip and skip[id]) then
+            seen[id] = true
+            list[#list + 1] = id
+        end
+    end
+    return list
+end
+
+-- Puts one extra bonus ID in a link's bonus list, before the last one (the reward track).
+local function WithBonus(link, bonus)
+    local fields = {}
+    for field in (link .. ":"):gmatch("([^:]*):") do
+        fields[#fields + 1] = field
+    end
+    local n = tonumber(fields[14]) or 0
+    if n == 0 then
+        return link
+    end
+    table.insert(fields, 14 + n, bonus)
+    fields[14] = tostring(n + 1)
+    return table.concat(fields, ":")
+end
+
+-- Mythic+ links: the same effect check as the raid ones.
+local plainMythicLink = BuildMythicPlusTooltipLink
+BuildMythicPlusTooltipLink = function(itemLink)
+    local link = plainMythicLink(itemLink)
+    local itemID = link and tonumber(link:match("item:(%d+)"))
+    if not itemID then
+        return link
+    end
+    local extra = EffectBonusFor(itemID, "mp", EffectCandidates(itemLink), function(bonus)
+        return bonus and WithBonus(link, bonus) or link
+    end, itemLink)
+    return extra and WithBonus(link, extra) or link
+end
+_s.BuildMythicPlusTooltipLink = BuildMythicPlusTooltipLink
 
 -- Builds a raid item link showing the correct Voidcore reward track and ilvl.
 -- Keeps linkLevel (f[10]) for correct ilvl; clears specID (f[11]) which suppresses
@@ -966,19 +1036,31 @@ local function BuildRaidTooltipLink(itemLink, difficultyID, encounterID)
         -- Special items on Mythic use 3524 (original Mythic tag) instead of 13335.
         newBonuses = {"3524", tostring(info.bonus)}
     else
-        local without = {}
+        local without, tagged = {}, {}
         if info.tag then
             without[#without + 1] = tostring(info.tag)
         end
         without[#without + 1] = tostring(info.bonus)
-        local withEffect = {}
-        for i, b in ipairs(without) do
-            withEffect[i] = b
+        for _, b in ipairs(without) do
+            tagged[b] = true
         end
-        table.insert(withEffect, #withEffect, EFFECT_BONUS) -- before the track, as in the real drops
+        local function withExtra(extra)
+            local list = {}
+            for i, b in ipairs(without) do
+                list[i] = b
+            end
+            table.insert(list, #list, extra) -- before the track, as in the real drops
+            return list
+        end
 
-        if isSpecial or (itemID and NeedsEffectBonus(itemID, difficultyID, assemble(without), assemble(withEffect))) then
-            newBonuses = withEffect
+        local extra = not isSpecial and itemID and EffectBonusFor(itemID, difficultyID, EffectCandidates(itemLink, tagged),
+            function(bonus)
+                return assemble(bonus and withExtra(bonus) or without)
+            end, itemLink)
+        if isSpecial then
+            newBonuses = withExtra(EFFECT_BONUS)
+        elseif extra then
+            newBonuses = withExtra(extra)
         else
             newBonuses = without
         end
@@ -1041,6 +1123,10 @@ function Panel.AuditRaidTooltips()
             end
             if link and C_TooltipInfo and C_TooltipInfo.GetItemByID and C_TooltipInfo.GetHyperlink then
                 local base = TooltipEffectCount(C_TooltipInfo.GetItemByID, job.itemID)
+                local ref = TooltipEffectCount(C_TooltipInfo.GetHyperlink, job.link)
+                if base and ref and ref > base then
+                    base = ref
+                end
                 local built = TooltipEffectCount(C_TooltipInfo.GetHyperlink, link)
                 if base and built and built < base then
                     bad[#bad + 1] = (C_Item.GetItemNameByID(job.itemID) or job.itemID) .. " (" .. job.diffID .. ")"

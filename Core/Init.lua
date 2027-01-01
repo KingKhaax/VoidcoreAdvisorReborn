@@ -433,7 +433,8 @@ SlashCmdList["VOIDCOREADVISOR"] = function(msg)
             if VCA.WeeklyVault.IsPreview() then
                 VCA.WeeklyVault.HidePreview()
             else
-                VCA.WeeklyVault.ShowPreview((msg:match("^%s*%S+%s+(%S+)") or ""):lower() == "pending")
+                local arg = (msg:match("^%s*%S+%s+(%S+)") or ""):lower()
+                VCA.WeeklyVault.ShowPreview(arg == "pending", arg == "old")
             end
         end
 
